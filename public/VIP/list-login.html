@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>로그인 | 샘플 안과</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --blue: #2a7be4;
+            --blue-light: #e8f1fd;
+            --blue-dark: #1a5fbf;
+            --bg: #f0f2f5;
+            --white: #ffffff;
+            --border: #e2e6ed;
+            --text: #1a1a2e;
+            --text-sub: #777;
+            --text-muted: #bbb;
+            --red: #e84040;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── 탑바 ── */
+        .topbar {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            padding: 0 40px;
+            height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        .topbar-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--blue);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 15px;
+        }
+
+        .logo-text {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--blue);
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 13px;
+            color: #444;
+        }
+
+        .topbar-contact {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+        }
+
+        .topbar-help {
+            font-weight: 600;
+            color: var(--blue);
+            cursor: pointer;
+            padding: 6px 14px;
+            border-radius: 7px;
+            border: 1px solid var(--blue-light);
+            transition: background 0.12s;
+            white-space: nowrap;
+        }
+
+            .topbar-help:hover {
+                background: var(--blue-light);
+            }
+
+        /* ── 콘텐츠 ── */
+        .page-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        /* ── 로그인 카드 ── */
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+            background: var(--white);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            padding: 40px 36px 36px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+        }
+
+        .card-title {
+            text-align: center;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.02em;
+        }
+
+        .card-logo {
+            cursor: pointer;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 40px; /* 로고 아래 이름 필드와 간격 추가 */
+
+            padding: 0;
+        }
+
+        .logo-image {
+            height: 90px;
+            width: auto;
+        }
+
+        /* ── 폼 ── */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        /* 연락처 행 */
+        .phone-row {
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+        }
+
+            .phone-row .phone-input-wrap {
+                flex: 1;
+            }
+
+        .phone-input-wrap {
+            position: relative;
+        }
+
+        .ph-icon {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+            color: #aaa;
+            pointer-events: none;
+        }
+
+        input[type="text"],
+        input[type="tel"],
+        input[type="number"] {
+            width: 100%;
+            height: 48px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0 14px;
+            font-size: 14px;
+            font-family: inherit;
+            color: var(--text);
+            outline: none;
+            background: var(--white);
+            transition: border-color 0.15s, box-shadow 0.15s;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .phone-input-wrap input {
+            padding-left: 34px;
+        }
+
+        input:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(42,123,228,0.1);
+        }
+
+        input::placeholder {
+            color: var(--text-muted);
+        }
+
+        input:disabled {
+            background: #f9fafc;
+            color: #aaa;
+            cursor: not-allowed;
+        }
+
+        /* 인증번호 전송 버튼 */
+        .send-btn {
+            height: 48px;
+            padding: 0 14px;
+            border: 1.5px solid var(--blue);
+            border-radius: 10px;
+            background: var(--white);
+            color: var(--blue);
+            font-size: 13px;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.12s;
+            flex-shrink: 0;
+        }
+
+            .send-btn:hover {
+                background: var(--blue-light);
+            }
+
+            .send-btn:disabled {
+                border-color: #ccc;
+                color: #aaa;
+                cursor: not-allowed;
+                background: #f9fafc;
+            }
+
+        /* 타이머 */
+        .timer-text {
+            font-size: 12px;
+            color: var(--red);
+            font-weight: 600;
+            min-height: 16px;
+        }
+
+        /* 상태 메시지 */
+        .status-msg {
+            font-size: 12px;
+            min-height: 16px;
+        }
+
+        .status-ok {
+            color: #28a745;
+        }
+
+        .status-err {
+            color: var(--red);
+        }
+
+        /* ── 버튼 ── */
+        .login-btn {
+            width: 100%;
+            height: 52px;
+            background: var(--blue);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: -0.01em;
+            transition: background 0.15s, transform 0.1s;
+            margin-bottom: 10px;
+        }
+
+            .login-btn:hover {
+                background: var(--blue-dark);
+            }
+
+            .login-btn:active {
+                transform: scale(0.99);
+            }
+
+            .login-btn:disabled {
+                background: #b0c8f0;
+                cursor: not-allowed;
+            }
+
+        .register-btn {
+            width: 100%;
+            height: 52px;
+            background: var(--white);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            letter-spacing: -0.01em;
+            transition: background 0.15s;
+        }
+
+            .register-btn:hover {
+                background: var(--bg);
+            }
+
+        /* ── 하단 안내 ── */
+        .bottom-notice {
+            margin-top: 24px;
+            text-align: center;
+            font-size: 15px;
+            color: var(--text-sub);
+            line-height: 1.8;
+        }
+
+        /* ── 푸터 ── */
+        .footer {
+            border-top: 1px solid var(--border);
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #aaa;
+            background: var(--white);
+            flex-shrink: 0;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 16px;
+        }
+
+            .footer-links a {
+                color: #aaa;
+                text-decoration: none;
+            }
+
+                .footer-links a:hover {
+                    color: #666;
+                }
+
+        /* ========================================================= */
+        /* ──────────────── 반응형 (모바일/태블릿) ──────────────── */
+        /* ========================================================= */
+
+        @media (max-width: 768px) {
+
+            /* 상단바 여백 축소 */
+            .topbar {
+                padding: 0 16px;
+            }
+
+            .topbar-right {
+                gap: 12px;
+            }
+
+            .topbar-contact {
+                font-size: 12px;
+            }
+
+            /* 본문 여백 축소 */
+            .page-body {
+                padding: 28px 16px;
+            }
+
+            /* 카드 여백 축소 (좁은 화면에서 입력 공간 확보) */
+            .login-card {
+                padding: 32px 22px 28px;
+            }
+
+            /* 로고 아래 간격 살짝 축소 */
+            .card-logo {
+                margin-bottom: 28px;
+            }
+
+            .logo-image {
+                height: 76px;
+            }
+
+            /* iOS 입력 시 화면 자동 확대 방지 */
+            input[type="text"],
+            input[type="tel"],
+            input[type="number"] {
+                font-size: 16px;
+            }
+
+            /* 하단 안내 글자 축소 */
+            .bottom-notice {
+                font-size: 14px;
+                margin-top: 20px;
+            }
+
+            /* 푸터 세로 정렬 */
+            .footer {
+                flex-direction: column;
+                gap: 8px;
+                text-align: center;
+                padding: 16px;
+            }
+        }
+
+        /* 작은 폰: 긴 연락처 텍스트 숨김(도움말은 유지) */
+        @media (max-width: 420px) {
+            .topbar-contact {
+                display: none;
+            }
+        }
+
+        /* 아주 좁은 화면: 연락처 입력 + 인증번호 전송 세로 정렬 */
+        @media (max-width: 340px) {
+            .phone-row {
+                flex-direction: column;
+            }
+
+            .send-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- 탑바 -->
+    <header class="topbar">
+        <div class="topbar-logo">
+
+        </div>
+        <div class="topbar-right">
+            <div class="topbar-contact">📞 담당자 연락처:  010-0000-0000</div>
+            <span class="topbar-help">도움말</span>
+        </div>
+    </header>
+
+    <!-- 메인 -->
+    <div class="page-body">
+
+        <div class="login-card">
+            <div class="card-logo">
+                <img src="/images/logo.png" class="logo-image" alt="샘플 안과 로고">
+            </div>
+
+
+            <!-- 이름 -->
+            <div class="form-group">
+                <span class="form-label">이름</span>
+                <input type="text" id="userName"
+                       placeholder="성함을 입력해주세요"
+                       data-next="userPhone">
+            </div>
+
+            <!-- 연락처 + 인증번호 전송 -->
+            <div class="form-group" style="margin-bottom: 0px;">
+                <span class="form-label">연락처</span>
+                <div class="phone-row">
+                    <div class="phone-input-wrap">
+                        <span class="ph-icon">📞</span>
+                        <input type="tel" id="userPhone"
+                               placeholder="010-0000-0000"
+                               oninput="formatPhone(this)"
+                               data-next="sendCodeBtn">
+                    </div>
+                    <button class="send-btn" id="sendCodeBtn" onclick="sendCode()">
+                        인증번호 전송
+                    </button>
+                </div>
+                <div class="timer-text" id="timerText"></div>
+                <div class="status-msg" id="sendStatus"></div>
+            </div>
+
+            <!-- 인증번호 -->
+            <div class="form-group">
+                <span class="form-label">인증번호</span>
+                <input type="number" id="verifyCode"
+                       placeholder="6자리 숫자를 입력하세요"
+                       oninput="if(this.value.length>6)this.value=this.value.slice(0,6)"
+                       data-next="loginBtn">
+                <div class="status-msg" id="verifyStatus"></div>
+            </div>
+
+            <button class="login-btn" id="loginBtn" onclick="login()">로그인</button>
+
+        </div>
+
+        <div class="bottom-notice">
+            성함과 휴대폰 번호만으로 간편하게 소개자 확인이 가능합니다.
+        </div>
+
+    </div>
+
+    <!-- 푸터 -->
+    <footer class="footer">
+        <span>© 2026 샘플 안과. All rights reserved.</span>
+        <div class="footer-links">
+            <a href="#">개인정보처리방침</a>
+            <a href="#">이용약관</a>
+            <a href="#">병원소개</a>
+        </div>
+    </footer>
+
+
+    <script>
+
+        let timerInterval = null;
+        let timerSeconds = 0;
+        let codeSent = false;
+
+        /* ── 전화번호 포맷 ── */
+        function formatPhone(input) {
+            let v = input.value.replace(/[^0-9]/g, '');
+            if (v.length > 11) v = v.slice(0, 11);
+
+            if (v.length < 4) input.value = v;
+            else if (v.length < 8) input.value = v.replace(/(\d{3})(\d+)/, '$1-$2');
+            else input.value = v.replace(/(\d{3})(\d{4})(\d+)/, '$1-$2-$3');
+
+            if (v.length === 11) {
+                const nextId = input.dataset.next;
+                if (nextId) {
+                    const next = document.getElementById(nextId);
+                    if (next && !next.disabled) next.focus();
+                }
+            }
+        }
+
+        /* ── 인증번호 전송 ── */
+        async function sendCode() {
+            const name = document.getElementById('userName').value.trim();
+            const phone = document.getElementById('userPhone').value.trim();
+
+            if (!name) {
+                setStatus('sendStatus', '이름을 입력해주세요.', 'err');
+                document.getElementById('userName').focus();
+                return;
+            }
+
+            if (!phone || phone.replace(/[^0-9]/g, '').length < 11) {
+                setStatus('sendStatus', '연락처를 정확히 입력해주세요.', 'err');
+                document.getElementById('userPhone').focus();
+                return;
+            }
+
+            /* ✅ btn을 fetch 전에 선언 */
+            const btn = document.getElementById('sendCodeBtn');
+            btn.disabled = true;
+            btn.innerText = '전송 중...';
+            setStatus('sendStatus', '', '');
+
+            try {
+                /* ✅ 변수명을 response로 변경 (res 충돌 방지) */
+                const response = await fetch('/api/auth/send-code', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, phone })
+                });
+
+                const json = await response.json();
+
+                if (json.success) {
+                    codeSent = true;
+                    setStatus('sendStatus', '인증번호가 발송되었습니다.', 'ok');
+                    startTimer(180);
+                    document.getElementById('verifyCode').focus();
+                    btn.innerText = '재전송';
+                } else {
+                    setStatus('sendStatus', json.message || '발송 실패', 'err');
+                    btn.innerText = '인증번호 전송';
+                }
+
+            } catch (err) {
+                console.error(err);
+                setStatus('sendStatus', '인증번호 발송 실패', 'err');
+                btn.innerText = '인증번호 전송';
+            }
+
+            btn.disabled = false;
+        }
+
+
+        /* ── 타이머 ── */
+        function startTimer(sec) {
+            clearInterval(timerInterval);
+            timerSeconds = sec;
+            updateTimerUI();
+
+            timerInterval = setInterval(() => {
+                timerSeconds--;
+                updateTimerUI();
+                if (timerSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    document.getElementById('timerText').innerText = '인증번호가 만료되었습니다. 재전송해주세요.';
+                    codeSent = false;
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+            const s = String(timerSeconds % 60).padStart(2, '0');
+            document.getElementById('timerText').innerText = `남은 시간: ${m}:${s}`;
+        }
+
+        /* ── 로그인 ── */
+        async function login() {
+            const name = document.getElementById('userName').value.trim();
+            const phone = document.getElementById('userPhone').value.trim();
+            const code = document.getElementById('verifyCode').value.trim();
+
+            if (!name || !phone) {
+                setStatus('verifyStatus', '이름과 연락처를 입력해주세요.', 'err');
+                return;
+            }
+
+            if (!code) {
+                setStatus('verifyStatus', '인증번호를 입력해주세요.', 'err');
+                return;
+            }
+
+            const btn = document.getElementById('loginBtn');
+            btn.disabled = true;
+            btn.innerText = '확인 중...';
+
+            try {
+                const res = await fetch('/api/auth/verify', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        phone,
+                        code
+                    })
+                });
+
+                const contentType = res.headers.get('Content-Type') || '';
+                if (!contentType.includes('application/json')) throw new Error('not json');
+
+                const json = await res.json();
+
+                if (json.success) {
+                    clearInterval(timerInterval);
+                    localStorage.setItem('token', json.token);   // ⭐ 토큰 저장
+                    localStorage.setItem('referrerName', name);  // 화면 인사말용 (선택)
+                    localStorage.removeItem('referrerId');       // ⭐ 옛 값 제거
+                    location.href = '/VIP/list.html';
+                } else {
+                    setStatus('verifyStatus', json.message || '인증번호가 올바르지 않습니다.', 'err');
+                    btn.disabled = false;
+                    btn.innerText = '로그인';
+                }
+
+            }
+            catch (err) {
+
+                console.error(err);
+
+                setStatus(
+                    'sendStatus',
+                    '인증번호 발송 실패',
+                    'err'
+                );
+
+                btn.innerText = '인증번호 전송';
+            }
+        }
+
+
+        /* ── 상태 메시지 헬퍼 ── */
+        function setStatus(id, msg, type) {
+            const el = document.getElementById(id);
+            el.innerText = msg;
+            el.className = 'status-msg' +
+                (type === 'ok' ? ' status-ok' :
+                    type === 'err' ? ' status-err' : '');
+        }
+
+        /* ── Enter 키 이동 ── */
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('input').forEach(input => {
+                input.addEventListener('keydown', function (e) {
+                    if (e.key !== 'Enter') return;
+                    e.preventDefault();
+                    const nextId = this.dataset.next;
+                    if (!nextId) return;
+                    const next = document.getElementById(nextId);
+                    if (!next) return;
+                    if (next.tagName === 'BUTTON') next.click();
+                    else if (!next.disabled) next.focus();
+                });
+            });
+        });
+
+        /* ── 중앙 팝업 ── */
+        function showCenterPopup(msg) {
+
+            const popup = document.createElement('div');
+
+            popup.innerText = msg;
+
+            Object.assign(popup.style, {
+                position: 'fixed',
+                top: '50%',
+                left: '50%',
+                transform: 'translate(-50%, -50%)',
+                background: 'rgba(0,0,0,0.85)',
+                color: '#fff',
+                padding: '18px 28px',
+                borderRadius: '14px',
+                fontSize: '15px',
+                fontWeight: '600',
+                zIndex: '99999',
+                boxShadow: '0 10px 30px rgba(0,0,0,0.25)',
+                opacity: '0',
+                transition: 'opacity .2s'
+            });
+
+            document.body.appendChild(popup);
+
+            requestAnimationFrame(() => {
+                popup.style.opacity = '1';
+            });
+
+            setTimeout(() => {
+                popup.style.opacity = '0';
+
+                setTimeout(() => {
+                    popup.remove();
+                }, 300);
+
+            }, 3000);
+        }
+
+    </script>
+
+</body>
+</html>

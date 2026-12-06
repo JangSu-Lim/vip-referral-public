@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIP 문자발송 | 샘플 안과</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --blue: #2a7be4;
+            --blue-light: #e8f1fd;
+            --bg: #f4f7fb;
+            --white: #fff;
+            --border: #eaedf2;
+            --text: #222;
+            --text-sub: #888;
+            --green: #28a745;
+            --red: #e84040;
+        }
+
+        body {
+            font-family: 'Noto Sans KR',sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 220px;
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .sidebar-logo {
+            padding: 22px 20px 18px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .logo-image {
+            width: auto;
+        }
+
+        .sidebar-menu-label {
+            font-size: 11px;
+            color: #bbb;
+            font-weight: 600;
+            letter-spacing: .08em;
+            padding: 20px 20px 8px;
+            text-transform: uppercase;
+        }
+
+        .menu {
+            list-style: none;
+            padding: 0 12px;
+            flex: 1;
+        }
+
+            .menu li {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 11px 12px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 14px;
+                font-weight: 500;
+                color: #555;
+                margin-bottom: 2px;
+                transition: background .15s;
+            }
+
+                .menu li:hover {
+                    background: var(--bg);
+                }
+
+                .menu li.active {
+                    background: var(--blue-light);
+                    color: var(--blue);
+                    font-weight: 700;
+                }
+
+                .menu li .icon {
+                    width: 18px;
+                    text-align: center;
+                    font-size: 15px;
+                }
+
+        .sidebar-bottom {
+            padding: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+            .sidebar-bottom li {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 10px 12px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 13px;
+                color: #777;
+                list-style: none;
+                transition: background .15s;
+            }
+
+                .sidebar-bottom li:hover {
+                    background: var(--bg);
+                }
+
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .user-avatar {
+            width: 34px;
+            height: 34px;
+            background: #dbe8fb;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+        }
+
+        .user-name {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .user-role {
+            font-size: 11px;
+            color: var(--text-sub);
+        }
+
+        .main {
+            margin-left: 220px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .content-wrap {
+            padding: 28px;
+            flex: 1;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 22px;
+        }
+
+            .page-header h1 {
+                font-size: 22px;
+                font-weight: 700;
+                margin-bottom: 4px;
+            }
+
+            .page-header .page-desc {
+                font-size: 13px;
+                color: var(--text-sub);
+            }
+
+        .tabs {
+            display: flex;
+            gap: 2px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 22px;
+        }
+
+        .tab-btn {
+            padding: 11px 18px;
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            color: #666;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+            transition: color .12s;
+        }
+
+            .tab-btn:hover {
+                color: var(--blue);
+            }
+
+            .tab-btn.active {
+                color: var(--blue);
+                font-weight: 700;
+                border-bottom-color: var(--blue);
+            }
+
+        .tab-panel {
+            display: none;
+        }
+
+            .tab-panel.active {
+                display: block;
+            }
+
+        .table-card {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,.05);
+            overflow: hidden;
+            margin-bottom: 18px;
+        }
+
+        .card-head {
+            padding: 18px 20px 0;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 700;
+            padding-left: 12px;
+            border-left: 3px solid var(--blue);
+        }
+
+        .card-desc {
+            font-size: 12px;
+            color: var(--text-sub);
+            margin: 8px 0 0 12px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            padding: 14px 20px 6px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead tr {
+            background: #f7f9fc;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            padding: 13px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #555;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+            th:last-child {
+                text-align: center;
+            }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr {
+            transition: background .1s;
+        }
+
+            tbody tr:hover {
+                background: #fafcff;
+            }
+
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            padding: 16px 20px 4px;
+        }
+
+            .toolbar .form-group {
+                min-width: 130px;
+            }
+
+        .search-input-wrap {
+            position: relative;
+            min-width: 200px;
+        }
+
+            .search-input-wrap .search-icon {
+                position: absolute;
+                left: 12px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: #aaa;
+                font-size: 15px;
+            }
+
+            .search-input-wrap input {
+                padding-left: 36px;
+            }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(4,1fr);
+            gap: 12px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+            .form-group.full {
+                grid-column: 1/-1;
+            }
+
+        label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-sub);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            height: 40px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0 12px;
+            font-size: 13px;
+            font-family: inherit;
+            color: var(--text);
+            outline: none;
+            background: var(--white);
+            transition: border-color .15s;
+        }
+
+        textarea {
+            height: auto;
+            padding: 10px 12px;
+            resize: vertical;
+            min-height: 80px;
+        }
+
+            input:focus, select:focus, textarea:focus {
+                border-color: var(--blue);
+            }
+
+        .add-btn {
+            height: 40px;
+            padding: 0 18px;
+            background: var(--blue);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: opacity .15s;
+        }
+
+            .add-btn:hover {
+                opacity: .88;
+            }
+
+        .filter-btn {
+            height: 40px;
+            padding: 0 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--white);
+            font-size: 13px;
+            font-family: inherit;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #444;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+            .filter-btn:hover {
+                background: var(--bg);
+            }
+
+        .icon-btn {
+            height: 32px;
+            padding: 0 12px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: var(--white);
+            cursor: pointer;
+            font-size: 12px;
+            color: #666;
+            transition: background .12s,border-color .12s,color .12s;
+        }
+
+            .icon-btn:hover {
+                background: var(--blue-light);
+                border-color: var(--blue);
+                color: var(--blue);
+            }
+
+            .icon-btn.danger:hover {
+                background: #fdf2f2;
+                border-color: var(--red);
+                color: var(--red);
+            }
+
+        .row-actions {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .badge-dept {
+            border: 1.5px solid #e0a63c;
+            color: #b26a00;
+        }
+
+        .badge-normal {
+            border: 1.5px solid var(--border);
+            color: #666;
+        }
+
+        .badge-ok {
+            background: #e7f6ec;
+            color: var(--green);
+        }
+
+        .badge-fail {
+            background: #fdeaea;
+            color: var(--red);
+        }
+
+        .badge-sent {
+            background: #eaf0fb;
+            color: #2a5fa5;
+        }
+
+        .badge-unsent {
+            background: #f2f4f7;
+            color: #8a919c;
+        }
+
+        .muted {
+            color: var(--text-sub);
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: #aaa;
+            font-size: 13px;
+        }
+
+        .count-pill {
+            display: inline-block;
+            background: var(--blue-light);
+            color: var(--blue);
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .warnbox {
+            background: #fffbf0;
+            border: 1px solid #ffe082;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 12px;
+            color: #7a6000;
+            margin: 12px 0;
+        }
+
+        .tree-node {
+            padding: 6px 0;
+            font-size: 13px;
+        }
+
+        .tree-line {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tree-depth-badge {
+            font-size: 11px;
+            color: #bbb;
+            font-family: monospace;
+        }
+        /* ── 카드 조직도형(시안 B) ── */
+        .org {
+            padding: 10px 4px 20px;
+            overflow-x: auto;
+        }
+
+            .org ul {
+                position: relative;
+                padding-top: 22px;
+                display: flex;
+                justify-content: center;
+                list-style: none;
+                margin: 0;
+                transition: .2s;
+            }
+
+            .org li {
+                position: relative;
+                padding: 22px 8px 0;
+                text-align: center;
+                list-style: none;
+            }
+
+                .org li::before, .org li::after {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    right: 50%;
+                    width: 50%;
+                    height: 22px;
+                    border-top: 2px solid #d5dbe6;
+                }
+
+                .org li::after {
+                    right: auto;
+                    left: 50%;
+                    border-left: 2px solid #d5dbe6;
+                }
+
+                .org li:only-child::before, .org li:only-child::after {
+                    display: none;
+                }
+
+                .org li:only-child {
+                    padding-top: 22px;
+                }
+
+                .org li:first-child::before, .org li:last-child::after {
+                    border: 0 none;
+                }
+
+                .org li:last-child::before {
+                    border-right: 2px solid #d5dbe6;
+                    border-radius: 0 6px 0 0;
+                }
+
+                .org li:first-child::after {
+                    border-radius: 6px 0 0 0;
+                }
+
+            .org ul ul::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 50%;
+                height: 22px;
+                border-left: 2px solid #d5dbe6;
+                width: 0;
+            }
+
+        .org-node {
+            display: inline-block;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 14px;
+            background: var(--white);
+            position: relative;
+            min-width: 96px;
+            box-shadow: 0 1px 3px rgba(0,0,0,.05);
+        }
+
+            .org-node .n-name {
+                font-weight: 700;
+                font-size: 13px;
+            }
+
+            .org-node .n-sub {
+                font-size: 11px;
+                color: var(--text-sub);
+                margin-top: 2px;
+            }
+
+        .org-root {
+            background: #fff7e8;
+            border-color: #e0a63c;
+        }
+
+            .org-root .n-name {
+                color: #b26a00;
+            }
+
+        .org-node.hl {
+            border-color: var(--blue);
+            background: var(--blue-light);
+        }
+
+        .org-lv {
+            display: inline-block;
+            margin-top: 3px;
+            font-size: 10px;
+            color: #9aa3b0;
+            font-family: monospace;
+        }
+
+        .tree-hl {
+            background: #fff8e1;
+            border-radius: 6px;
+            padding: 2px 6px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.4);
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+
+            .modal.open {
+                display: flex;
+            }
+
+        .modal-content {
+            width: 560px;
+            max-width: 95%;
+            max-height: 88vh;
+            overflow: auto;
+            background: #fff;
+            border-radius: 14px;
+            padding: 28px;
+            box-shadow: 0 20px 60px rgba(0,0,0,.15);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+
+            .modal-header h3 {
+                font-size: 17px;
+                font-weight: 700;
+            }
+
+        .close-btn {
+            width: 30px;
+            height: 30px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: #fff;
+            cursor: pointer;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 22px;
+        }
+
+        .btn-cancel {
+            height: 38px;
+            padding: 0 18px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #fff;
+            font-family: inherit;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .btn-save {
+            height: 38px;
+            padding: 0 18px;
+            border: none;
+            border-radius: 8px;
+            background: var(--blue);
+            color: #fff;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .footer {
+            padding: 16px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #aaa;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 16px;
+        }
+
+            .footer-links a {
+                color: #aaa;
+                text-decoration: none;
+            }
+
+                .footer-links a:hover {
+                    color: #666;
+                }
+
+        #toast {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            background: #222;
+            color: #fff;
+            padding: 13px 20px;
+            border-radius: 9px;
+            font-size: 13px;
+            z-index: 10000;
+            opacity: 0;
+            transition: opacity .3s;
+            pointer-events: none;
+            box-shadow: 0 4px 20px rgba(0,0,0,.2);
+        }
+
+            #toast.show {
+                opacity: 1;
+            }
+        /* ── 문자 미리보기(휴대폰 목업) ── */
+        .phone {
+            width: 300px;
+            margin: 0 auto;
+            background: #111;
+            border-radius: 36px;
+            padding: 14px;
+            box-shadow: 0 12px 40px rgba(0,0,0,.35);
+        }
+
+        .phone-notch {
+            width: 120px;
+            height: 22px;
+            background: #111;
+            border-radius: 0 0 14px 14px;
+            margin: 0 auto 6px;
+        }
+
+        .phone-screen {
+            background: #eef1f6;
+            border-radius: 22px;
+            min-height: 420px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .phone-top {
+            background: var(--blue);
+            color: #fff;
+            padding: 12px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .phone-top .dot {
+                width: 26px;
+                height: 26px;
+                border-radius: 50%;
+                background: rgba(255,255,255,.25);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 13px;
+            }
+
+        .phone-body {
+            flex: 1;
+            padding: 16px 14px;
+            overflow: auto;
+        }
+
+        .sms-bubble {
+            background: #fff;
+            border: 1px solid #e3e7ee;
+            border-radius: 4px 16px 16px 16px;
+            padding: 13px 15px;
+            font-size: 13px;
+            line-height: 1.65;
+            color: #222;
+            white-space: pre-wrap;
+            word-break: break-word;
+            box-shadow: 0 1px 3px rgba(0,0,0,.06);
+        }
+
+        .sms-meta {
+            font-size: 11px;
+            color: #9aa3b0;
+            margin-top: 8px;
+            text-align: right;
+        }
+
+        .phone-foot {
+            padding: 10px 14px;
+            border-top: 1px solid #e0e4ea;
+            font-size: 11px;
+            color: #7a8290;
+            display: flex;
+            justify-content: space-between;
+            background: #f6f8fb;
+        }
+
+        .sms-type {
+            font-weight: 700;
+            color: var(--blue);
+        }
+
+        .preview-hint {
+            font-size: 12px;
+            color: var(--text-sub);
+            text-align: center;
+            margin-top: 12px;
+        }
+
+        .clickable-content {
+            cursor: pointer;
+        }
+
+            .clickable-content:hover {
+                color: var(--blue);
+                text-decoration: underline;
+            }
+
+        .seg {
+            display: inline-flex;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+            .seg button {
+                height: 40px;
+                padding: 0 18px;
+                border: none;
+                border-right: 1px solid var(--border);
+                background: #fff;
+                font-family: inherit;
+                font-size: 13px;
+                cursor: pointer;
+                color: #555;
+            }
+
+                .seg button:last-child {
+                    border-right: none;
+                }
+
+                .seg button.on {
+                    background: var(--blue);
+                    color: #fff;
+                    font-weight: 600;
+                }
+
+        .manual-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #eef4fd;
+            color: #2a5fa5;
+            border-radius: 16px;
+            padding: 4px 10px;
+            font-size: 12px;
+            margin: 3px;
+        }
+
+            .chip button {
+                border: none;
+                background: none;
+                color: #2a5fa5;
+                cursor: pointer;
+                font-size: 13px;
+            }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo"><img src="/images/logo.png" class="logo-image" alt="샘플 안과 로고"></div>
+            <div class="sidebar-menu-label">MENU</div>
+            <ul class="menu">
+                <li onclick="location.href='/VIP/apply.html'"><span class="icon">📅</span> VIP 예약신청</li>
+                <li onclick="location.href='/general/general-apply.html'"><span class="icon">🩺</span> 검사 예약신청</li>
+                <li style="height:1px;background:#eaedf2;margin:6px 12px;padding:0;cursor:default;pointer-events:none;"></li>
+                <li onclick="location.href='/admin/admin-list.html'"><span class="icon">📋</span> 수술 기록 관리</li>
+                <li onclick="location.href='/statistics.html'"><span class="icon">📊</span> 통계 분석</li>
+                <li class="active"><span class="icon">📇</span> VIP 문자발송</li>
+            </ul>
+            <ul class="sidebar-bottom">
+                <li onclick="logout()"><span class="icon">↩️</span> 로그아웃</li>
+            </ul>
+            <div class="sidebar-user">
+                <div class="user-avatar">👤</div>
+                <div><div class="user-name" id="adminName">관리자</div><div class="user-role" id="adminDept">부서정보</div></div>
+            </div>
+        </aside>
+
+        <div class="main">
+            <div class="content-wrap">
+                <div class="page-header">
+                    <div><h1>VIP 문자발송</h1><p class="page-desc">VIP 연락처·소개 관계를 관리하고, 담당자가 직접 안내 문자를 발송합니다.</p></div>
+                </div>
+
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="contacts" onclick="switchTab('contacts')">연락처</button>
+                    <button class="tab-btn" data-tab="tree" onclick="switchTab('tree')">소개 트리</button>
+                    <button class="tab-btn" data-tab="templates" onclick="switchTab('templates')">문자 템플릿</button>
+                    <button class="tab-btn" data-tab="send" onclick="switchTab('send')">문자 발송</button>
+                    <button class="tab-btn" data-tab="history" onclick="switchTab('history')">발송 이력</button>
+                </div>
+
+                <!-- ===== 연락처 ===== -->
+                <div class="tab-panel active" id="tab-contacts">
+                    <div class="table-card">
+                        <div class="toolbar">
+                            <div class="search-input-wrap">
+                                <span class="search-icon">🔍</span>
+                                <input id="fName" placeholder="이름 검색" onkeydown="if(event.key==='Enter')loadContacts()">
+                            </div>
+                            <div class="form-group"><label>연락처</label><input id="fPhone" placeholder="번호 검색"></div>
+                            <button class="filter-btn" onclick="loadContacts()">🔍 검색</button>
+                            <div style="margin-left:auto;display:flex;gap:8px">
+                                <button class="filter-btn" onclick="openDeptModal()">👑 원장단 관리</button>
+                                <button class="filter-btn" onclick="downloadContactsExcel()">⬇ 엑셀 내려받기</button>
+                                <button class="filter-btn" onclick="refreshCodes()">🔄 소개관계·단계 갱신</button>
+                                <button class="filter-btn" onclick="openBulkModal()">⬆ 엑셀 일괄추가</button>
+                                <button class="add-btn" onclick="openContactModal()">+ 연락처 추가</button>
+                            </div>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th>이름</th><th>직함</th><th>연락처</th><th>그룹</th><th>소개자</th><th>소개자코드</th><th>주소</th><th>단계</th><th>관리</th></tr></thead>
+                                <tbody id="contactsBody"><tr><td colspan="9" class="empty">불러오는 중…</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== 소개 트리 ===== -->
+                <div class="tab-panel" id="tab-tree">
+                    <div class="table-card">
+                        <div class="card-head">
+                            <div class="card-title">소개 체인 트리</div>
+                            <p class="card-desc">원장단 전체 트리를 보거나, 특정 인물이 포함된 소개 체인을 조회합니다.</p>
+                        </div>
+                        <div class="toolbar">
+                            <div class="seg">
+                                <button id="segDept" class="on" onclick="setTreeMode('dept')">원장단</button>
+                                <button id="segNormal" onclick="setTreeMode('normal')">일반</button>
+                            </div>
+                            <div id="deptPick" class="form-group" style="min-width:200px">
+                                <label>원장단 선택</label>
+                                <select id="treeDeptSel"><option value="">전체 원장단</option></select>
+                            </div>
+                            <div id="normalPick" style="display:none;gap:10px;align-items:flex-end">
+                                <div class="form-group"><label>이름</label><input id="treeName" placeholder="이름"></div>
+                                <div class="form-group"><label>연락처</label><input id="treePhone" placeholder="번호"></div>
+                            </div>
+                            <button class="filter-btn" onclick="loadTree()">🔍 트리 조회</button>
+                            <button class="filter-btn" onclick="refreshCodes()">🔄 소개관계·단계 갱신</button>
+                        </div>
+                        <div class="table-wrap"><div id="treeBody"><div class="empty">조건을 선택하고 조회하세요.</div></div></div>
+                    </div>
+                </div>
+
+                <!-- ===== 템플릿 ===== -->
+                <div class="tab-panel" id="tab-templates">
+                    <div class="table-card">
+                        <div class="toolbar">
+                            <div>
+                                <div class="card-title">문자 템플릿</div>
+                                <p class="card-desc">치환변수 <b>{이름}</b>, <b>{직함}</b>, <b>{주소}</b> — 발송 시 각 대상의 값으로 바뀝니다.</p>
+                            </div>
+                            <button class="add-btn" style="margin-left:auto" onclick="openTemplateModal()">+ 템플릿 추가</button>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th>템플릿명</th><th>내용</th><th>수정일</th><th>관리</th></tr></thead>
+                                <tbody id="templatesBody"><tr><td colspan="4" class="empty">불러오는 중…</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== 문자 발송 ===== -->
+                <div class="tab-panel" id="tab-send">
+                    <div class="table-card">
+                        <div class="card-head"><div class="card-title">1단계 · 대상 필터</div></div>
+                        <div style="padding:16px 20px 20px">
+                            <div class="form-row" style="grid-template-columns:repeat(3,1fr)">
+                                <div class="form-group"><label>이름</label><input id="sName"></div>
+                                <div class="form-group"><label>연락처</label><input id="sPhone"></div>
+                                <div class="form-group">
+                                    <label>관계그룹</label>
+                                    <select id="sGroup" onchange="onSendGroupChange()"><option value="">전체 고객</option><option value="dept">원장님별 소개 고객</option><option value="1">일반 소개 고객</option></select>
+                                </div>
+                                <div class="form-group" id="sDeptPickWrap" style="display:none">
+                                    <label>원장님 선택</label>
+                                    <select id="sDeptSel"><option value="">전체 원장님 라인</option></select>
+                                </div>
+                                <div class="form-group"><label>소개단계</label><input id="sDepth" type="number" placeholder="예: 1,2,3"></div>
+                                <div class="form-group">
+                                    <label>캠페인 (발송여부 확인용)</label>
+                                    <input id="sCampaign" list="campaignList" placeholder="캠페인 선택 또는 검색" autocomplete="off">
+                                    <datalist id="campaignList"></datalist>
+                                </div>
+                            </div>
+                            <p class="hint" id="sSendHelp" style="margin-top:8px;display:none">선택한 원장님의 소개자코드를 가진 고객에게 발송합니다. (원장님 본인은 발송 대상이 아닙니다)</p>
+                            <p class="hint" style="margin-top:6px">캠페인을 지정하면 대상별 발송여부가 표시됩니다. '발송자 제외'로 이미 보낸 사람을 빼고 미발송자에게만 보낼 수 있습니다.</p>
+                            <div style="margin-top:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+                                <button class="filter-btn" onclick="previewTargets()">👁 대상 미리보기</button>
+                                <button class="filter-btn" onclick="excludeSent()">🚫 발송자 제외</button>
+                                <button class="filter-btn" onclick="resetTargetFilter()">↺ 초기화</button>
+                                <span id="previewCount"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 대상 목록: 1·2단계 사이 -->
+                    <div class="table-card" id="targetListCard" style="display:none">
+                        <div class="card-head"><div class="card-title">발송 대상 목록 <span class="count-pill" id="targetCountPill"></span></div></div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th>이름</th><th>직함</th><th>연락처</th><th>그룹</th><th>발송여부</th><th>단계</th></tr></thead>
+                                <tbody id="targetBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 직접 입력 대상 -->
+                    <div class="table-card">
+                        <div class="card-head"><div class="card-title">직접 입력 대상 <span class="hint">(연락처에 없는 사람에게도 발송 가능)</span></div></div>
+                        <div style="padding:16px 20px 20px">
+                            <div style="display:flex;gap:8px;margin-bottom:12px">
+                                <button class="filter-btn" onclick="downloadManualTemplate()">⬇ 양식 내려받기</button>
+                                <label class="filter-btn" style="cursor:pointer;margin:0">
+                                    ⬆ 엑셀 일괄추가
+                                    <input type="file" id="manualFile" accept=".csv" style="display:none" onchange="uploadManualCsv()">
+                                </label>
+                            </div>
+                            <div id="manualList"></div>
+                            <div class="manual-row">
+                                <input id="manualName" placeholder="이름 (선택)">
+                                <input id="manualPhone" placeholder="연락처 010-0000-0000">
+                                <button class="filter-btn" onclick="addManual()">+ 추가</button>
+                            </div>
+                            <div id="manualChips"></div>
+                        </div>
+                    </div>
+
+                    <div class="table-card">
+                        <div class="card-head"><div class="card-title">2단계 · 문자 내용</div></div>
+                        <div style="padding:16px 20px 20px">
+                            <div class="form-row" style="grid-template-columns:1fr 1fr">
+                                <div class="form-group">
+                                    <label>템플릿 불러오기</label>
+                                    <select id="tplSelect" onchange="applyTemplate()"><option value="">직접 입력</option></select>
+                                </div>
+                                <div class="form-group"><label>캠페인명 (선택)</label><input id="campaignName" placeholder="예: 2026 설 인사"></div>
+                            </div>
+                            <div class="form-group full" style="margin-top:12px">
+                                <label>문자 내용 (치환변수 {이름}, {직함}, {주소})</label>
+                                <textarea id="sendContent" placeholder="{이름} {직함}님, 안녕하세요."></textarea>
+                            </div>
+                            <div class="warnbox" id="sendWarn" style="display:none"></div>
+                            <div style="display:flex;align-items:center;gap:12px;margin-top:6px">
+                                <button class="add-btn" onclick="confirmSend()" id="sendBtn">📨 문자 발송</button>
+                                <button class="filter-btn" onclick="previewSms()">📱 미리보기</button>
+                                <span class="hint" id="sendHint">대상 미리보기 또는 직접 입력 대상을 추가하세요.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== 발송 이력 ===== -->
+                <div class="tab-panel" id="tab-history">
+                    <div class="table-card">
+                        <div class="toolbar">
+                            <div class="form-group"><label>시작일</label><input id="hFrom" type="date"></div>
+                            <div class="form-group"><label>종료일</label><input id="hTo" type="date"></div>
+                            <div class="form-group"><label>이름</label><input id="hName" placeholder="이름"></div>
+                            <div class="form-group"><label>연락처</label><input id="hPhone" placeholder="번호"></div>
+                            <div class="form-group"><label>캠페인</label><input id="hCampaign" placeholder="캠페인"></div>
+                            <button class="filter-btn" onclick="loadHistory()">🔍 조회</button>
+                            <button class="filter-btn" style="margin-left:auto" onclick="downloadHistoryExcel()">⬇ 엑셀 내려받기</button>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th>발송일시</th><th>이름</th><th>연락처</th><th>내용</th><th>담당자</th><th>결과</th><th>캠페인</th></tr></thead>
+                                <tbody id="historyBody"><tr><td colspan="7" class="empty">불러오는 중…</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="footer">
+                <span>© 2026 샘플 안과. All rights reserved.</span>
+                <div class="footer-links"><a href="#">개인정보처리방침</a><a href="#">이용약관</a><a href="#">병원소개</a></div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- 연락처 모달 -->
+    <div class="modal" id="contactModal">
+        <div class="modal-content">
+            <div class="modal-header"><h3 id="contactModalTitle">연락처 추가</h3><button class="close-btn" onclick="closeModal('contactModal')">✕</button></div>
+            <input type="hidden" id="cId">
+            <div class="form-row" style="grid-template-columns:1fr 1fr">
+                <div class="form-group"><label>이름 *</label><input id="cName"></div>
+                <div class="form-group"><label>직함</label><input id="cJob"></div>
+                <div class="form-group"><label>연락처 *</label><input id="cPhone" placeholder="010-0000-0000"></div>
+                <div class="form-group"><label>관계상세 (지인/가족 등)</label><input id="cRelationDetail"></div>
+                <input type="hidden" id="cGroup" value="1">
+                <div class="form-group full"><label>주소</label><input id="cAddress"></div>
+                <div class="form-group full" id="parentGroup">
+                    <label>소개자 (이 사람을 소개한 분 — 원장님 또는 일반고객, 이름/번호로 검색)</label>
+                    <input id="cParentSearch" placeholder="이름 또는 연락처로 검색 후 선택" oninput="searchParent()" autocomplete="off">
+                    <div id="parentResults" style="border:1px solid var(--border);border-radius:8px;margin-top:4px;display:none;max-height:160px;overflow:auto;"></div>
+                    <div id="parentSelected" class="hint"></div>
+                    <input type="hidden" id="cParentId">
+                    <input type="hidden" id="cRelation">
+                </div>
+                <div class="form-group full"><label><input type="checkbox" id="cSmsAgreed" checked style="width:auto;height:auto;margin-right:6px">문자 수신 동의</label></div>
+            </div>
+            <div class="modal-footer"><button class="btn-cancel" onclick="closeModal('contactModal')">취소</button><button class="btn-save" onclick="saveContact()">저장</button></div>
+        </div>
+    </div>
+
+    <!-- 템플릿 모달 -->
+    <div class="modal" id="templateModal">
+        <div class="modal-content">
+            <div class="modal-header"><h3 id="templateModalTitle">템플릿 추가</h3><button class="close-btn" onclick="closeModal('templateModal')">✕</button></div>
+            <input type="hidden" id="tId">
+            <div class="form-group" style="margin-bottom:12px"><label>템플릿명 *</label><input id="tName"></div>
+            <div class="form-group"><label>내용 * (치환변수 {이름}, {직함}, {주소})</label><textarea id="tContent"></textarea></div>
+            <div class="modal-footer"><button class="btn-cancel" onclick="closeModal('templateModal')">취소</button><button class="btn-save" onclick="saveTemplate()">저장</button></div>
+        </div>
+    </div>
+
+    <!-- 원장단 관리 모달 -->
+    <div class="modal" id="deptModal">
+        <div class="modal-content" style="width:680px">
+            <div class="modal-header"><h3>👑 원장단 관리</h3><button class="close-btn" onclick="closeModal('deptModal')">✕</button></div>
+            <p class="hint" style="margin-bottom:12px">원장님(소개 출처)을 확인·추가합니다. 원장님은 연락처 목록·문자 발송 대상에는 나오지 않고, 소개 트리와 소개자코드 기준으로만 쓰입니다.</p>
+            <div class="manual-row" style="grid-template-columns:1.2fr 0.8fr 1fr auto">
+                <input id="dName" placeholder="원장님 성함">
+                <input id="dCode" placeholder="소개자코드 (예: B12)">
+                <input id="dPhone" placeholder="연락처(선택)">
+                <button class="add-btn" onclick="addDept()">+ 추가</button>
+            </div>
+            <div class="table-wrap" style="padding:8px 0 0;max-height:340px;overflow:auto">
+                <table>
+                    <thead><tr><th>성함</th><th>소개자코드</th><th>연락처</th><th>관리</th></tr></thead>
+                    <tbody id="deptBody"><tr><td colspan="4" class="empty">불러오는 중…</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 엑셀 일괄추가 모달 -->
+    <div class="modal" id="bulkModal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>엑셀 일괄 추가</h3><button class="close-btn" onclick="closeModal('bulkModal')">✕</button></div>
+            <p class="hint" style="margin-bottom:10px">CSV 파일을 업로드하세요. 열 순서: <b>이름, 직함, 연락처, 관계그룹(0원장단/1일반), 관계, 관계상세, 주소, 수신동의(Y/N)</b>. 첫 줄이 머리글이면 자동 무시됩니다. (소개 관계는 등록 후 개별 지정)</p>
+            <button class="filter-btn" onclick="downloadBulkTemplate()">⬇ 양식 내려받기</button>
+            <div class="form-group" style="margin-top:12px"><label>CSV 파일</label><input type="file" id="bulkFile" accept=".csv" style="height:auto;padding:8px"></div>
+            <div id="bulkPreview" class="hint" style="margin-top:8px"></div>
+            <div class="modal-footer"><button class="btn-cancel" onclick="closeModal('bulkModal')">취소</button><button class="btn-save" onclick="uploadBulk()">등록</button></div>
+        </div>
+    </div>
+
+    <!-- 문자 미리보기 모달 -->
+    <div class="modal" id="smsPreviewModal">
+        <div class="modal-content" style="width:380px">
+            <div class="modal-header"><h3>📱 문자 미리보기</h3><button class="close-btn" onclick="closeModal('smsPreviewModal')">✕</button></div>
+            <div class="phone">
+                <div class="phone-notch"></div>
+                <div class="phone-screen">
+                    <div class="phone-top"><span class="dot">B</span><span>샘플안과 고객관리팀</span></div>
+                    <div class="phone-body">
+                        <div class="sms-bubble" id="smsPreviewBody"></div>
+                        <div class="sms-meta" id="smsPreviewMeta"></div>
+                    </div>
+                    <div class="phone-foot"><span id="smsPreviewType" class="sms-type">SMS</span><span id="smsPreviewBytes">0 Byte</span></div>
+                </div>
+            </div>
+            <p class="preview-hint" id="smsPreviewNote">치환변수는 실제 발송 시 각 대상의 값으로 바뀝니다.</p>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        const API = '/api/vip';
+        let TOKEN = localStorage.getItem('adminToken');
+        let previewData = [];        // DB 대상
+        let manualTargets = [];      // 직접입력 대상 [{name,phone}]
+        let treeMode = 'dept';
+
+        function authHeaders() { return { 'Authorization': 'Bearer ' + TOKEN, 'Content-Type': 'application/json' }; }
+        async function api(path, opts = {}) {
+            const res = await fetch(API + path, { headers: authHeaders(), ...opts });
+            if (res.status === 401) { localStorage.removeItem('adminToken'); alert('로그인이 필요합니다.'); location.href = '/admin/admin-login.html'; throw new Error('401'); }
+            return res.json();
+        }
+        function toast(m) { const t = document.getElementById('toast'); t.innerText = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); }
+        function esc(s) { return (s == null ? '' : String(s)).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+        /* ⭐ XSS 방지: 속성값(onclick='...') 안에 넣는 값은 escAttr, JS 문자열 인자는 jsAttr 사용 */
+        function escAttr(s) { return esc(s).replace(/'/g, '&#39;'); }
+        function jsAttr(s) { return escAttr((s == null ? '' : String(s)).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r/g, '\\r').replace(/\n/g, '\\n')); }
+        function fmtDT(d) { if (!d) return '-'; const t = new Date(d); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0') + ' ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0'); }
+        function logout() { ['adminToken', 'adminName', 'adminDept'].forEach(k => localStorage.removeItem(k)); location.href = '/admin/admin-login.html'; }
+        function groupBadge(r) {
+            // 단계 기준: 0=직원 원장단, 1=원장단 소개(원장님이 직접 소개), 2+=일반 소개(고객이 소개)
+            const d = (r && typeof r === 'object') ? r.Depth : null;
+            const rg = (r && typeof r === 'object') ? r.RelationGroup : r;
+            if (rg === 0 || d === 0) return '<span class="badge badge-dept">원장단</span>';
+            if (d === 1) return '<span class="badge badge-dept">원장단 소개</span>';
+            return '<span class="badge badge-normal">일반 소개</span>';
+        }
+        function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+        /* ── 문자 미리보기 ── */
+        function smsBytes(s) { let b = 0; for (const ch of (s || '')) { b += ch.charCodeAt(0) > 127 ? 2 : 1; } return b; }
+        function showSmsPreview(text) {
+            const t = text || '';
+            document.getElementById('smsPreviewBody').innerText = t || '(내용 없음)';
+            const bytes = smsBytes(t);
+            const type = bytes <= 90 ? 'SMS' : 'LMS';
+            document.getElementById('smsPreviewType').innerText = type;
+            document.getElementById('smsPreviewBytes').innerText = bytes + ' / ' + (type === 'SMS' ? '90' : '2000') + ' Byte';
+            document.getElementById('smsPreviewMeta').innerText = type + ' · ' + t.length + '자';
+            const hasVar = /\{(이름|직함|주소)\}/.test(t);
+            document.getElementById('smsPreviewNote').style.display = hasVar ? '' : 'none';
+            document.getElementById('smsPreviewModal').classList.add('open');
+        }
+        function csvEscape(v) { v = (v == null ? '' : String(v)); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+        function downloadCSV(filename, rows) { const csv = rows.map(r => r.map(csvEscape).join(',')).join('\n'); const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); }
+
+        function switchTab(name) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.getElementById('tab-' + name).classList.add('active');
+            if (name === 'contacts') loadContacts();
+            if (name === 'tree') { loadDeptOptions(); }
+            if (name === 'templates') loadTemplates();
+            if (name === 'send') { loadTemplateOptions(); loadSendDeptOptions(); loadCampaignOptions(); }
+            if (name === 'history') loadHistory();
+        }
+
+        /* ── 연락처 ── */
+        let contactsCache = [];
+        async function loadContacts() {
+            const qs = new URLSearchParams();
+            qs.set('custOnly', '1');   // 연락처 목록은 소개 고객만(원장님 제외)
+            const n = document.getElementById('fName').value.trim(); if (n) qs.set('name', n);
+            const p = document.getElementById('fPhone').value.trim(); if (p) qs.set('phone', p);
+            const body = document.getElementById('contactsBody');
+            body.innerHTML = '<tr><td colspan="9" class="empty">불러오는 중…</td></tr>';
+            try {
+                const j = await api('/contacts?' + qs.toString());
+                const rows = j.data || []; contactsCache = rows;
+                if (!rows.length) { body.innerHTML = '<tr><td colspan="9" class="empty">연락처가 없습니다.</td></tr>'; return; }
+                body.innerHTML = rows.map(r => `<tr>
+              <td><b>${esc(r.Name)}</b></td><td>${esc(r.JobTitle) || '-'}</td><td>${esc(r.Phone)}</td>
+              <td>${groupBadge(r)}</td><td>${esc(r.Relation) || '-'}</td>
+              <td class="muted">${esc(r.ReferrerCode) || '-'}</td>
+              <td class="muted">${esc(r.Address) || '-'}</td>
+              <td class="muted">${r.Depth}</td>
+              <td><div class="row-actions">
+                <button class="icon-btn" onclick='editContact(${escAttr(JSON.stringify(r))})'>수정</button>
+                <button class="icon-btn danger" onclick="deleteContact(${r.ContactID})">삭제</button>
+              </div></td></tr>`).join('');
+            } catch (e) { body.innerHTML = '<tr><td colspan="9" class="empty">불러오지 못했습니다.</td></tr>'; }
+        }
+        function downloadContactsExcel() {
+            if (!contactsCache.length) { toast('내려받을 데이터가 없습니다.'); return; }
+            const head = ['이름', '직함', '연락처', '관계그룹', '관계', '관계상세', '주소', '소개단계'];
+            const rows = [head, ...contactsCache.map(r => [r.Name, r.JobTitle || '', r.Phone, r.RelationGroup === 0 ? '원장단' : '일반', r.Relation || '', r.RelationDetail || '', r.Address || '', r.Depth])];
+            downloadCSV('VIP연락처_' + new Date().toISOString().split('T')[0] + '.csv', rows);
+        }
+        function onContactGroupChange() {
+            // 원장단 소개(0) 선택 시: 원장님 본인 등록이므로 소개자 입력 숨김
+            const isDept = document.getElementById('cGroup').value === '0';
+            document.getElementById('parentGroup').style.display = isDept ? 'none' : '';
+            if (isDept) { document.getElementById('cParentId').value = ''; document.getElementById('cRelation').value = ''; document.getElementById('cParentSearch').value = ''; document.getElementById('parentSelected').innerText = ''; }
+        }
+        function openContactModal() {
+            document.getElementById('contactModalTitle').innerText = '연락처 추가';
+            ['cId', 'cName', 'cJob', 'cPhone', 'cRelation', 'cRelationDetail', 'cAddress', 'cParentId', 'cParentSearch'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('cGroup').value = '1'; document.getElementById('cSmsAgreed').checked = true;
+            document.getElementById('parentSelected').innerText = ''; document.getElementById('parentGroup').style.display = '';
+            document.getElementById('contactModal').classList.add('open');
+        }
+        function editContact(r) {
+            document.getElementById('contactModalTitle').innerText = '연락처 수정';
+            document.getElementById('cId').value = r.ContactID; document.getElementById('cName').value = r.Name || '';
+            document.getElementById('cJob').value = r.JobTitle || ''; document.getElementById('cPhone').value = r.Phone || '';
+            document.getElementById('cGroup').value = r.RelationGroup; document.getElementById('cRelation').value = r.Relation || '';
+            document.getElementById('cRelationDetail').value = r.RelationDetail || ''; document.getElementById('cAddress').value = r.Address || '';
+            document.getElementById('cSmsAgreed').checked = r.SmsAgreed !== false && r.SmsAgreed !== 0;
+            // 소개자 검색 표시, 기존 소개자명 채움 (변경 가능)
+            document.getElementById('parentGroup').style.display = '';
+            document.getElementById('cParentId').value = r.ParentID || '';
+            document.getElementById('cParentSearch').value = r.Relation || '';
+            document.getElementById('parentSelected').innerText = r.Relation ? ('현재 소개자: ' + r.Relation) : '';
+            document.getElementById('contactModal').classList.add('open');
+        }
+        let parentSearchTimer = null;
+        function searchParent() {
+            clearTimeout(parentSearchTimer);
+            const q = document.getElementById('cParentSearch').value.trim();
+            const box = document.getElementById('parentResults');
+            if (!q) { box.style.display = 'none'; return; }
+            parentSearchTimer = setTimeout(async () => {
+                try {
+                    const j = await api('/contacts/search?q=' + encodeURIComponent(q)); const rows = j.data || [];
+                    box.innerHTML = rows.length ? rows.map(r => `<div style="padding:8px 10px;cursor:pointer;font-size:13px;border-bottom:1px solid #f0f0f0" onclick="pickParent(${Number(r.ContactID) || 0},'${jsAttr(r.Name)}')">${esc(r.Name)} <span class="muted">${esc(r.Phone)} · 단계 ${r.Depth}</span></div>`).join('') : '<div style="padding:8px;color:#bbb;font-size:12px">결과 없음</div>';
+                    box.style.display = 'block';
+                } catch (e) { }
+            }, 250);
+        }
+        function pickParent(id, name) { document.getElementById('cParentId').value = id; document.getElementById('cRelation').value = name; document.getElementById('parentSelected').innerText = '선택된 소개자: ' + name; document.getElementById('parentResults').style.display = 'none'; document.getElementById('cParentSearch').value = name; }
+        async function saveContact() {
+            const id = document.getElementById('cId').value;
+            const payload = {
+                name: document.getElementById('cName').value.trim(), jobTitle: document.getElementById('cJob').value.trim(),
+                phone: document.getElementById('cPhone').value.trim(), relationGroup: parseInt(document.getElementById('cGroup').value),
+                relation: document.getElementById('cRelation').value.trim(), relationDetail: document.getElementById('cRelationDetail').value.trim(),
+                address: document.getElementById('cAddress').value.trim(), smsAgreed: document.getElementById('cSmsAgreed').checked
+            };
+            if (!payload.name || !payload.phone) { toast('이름과 연락처는 필수입니다.'); return; }
+            const pid = document.getElementById('cParentId').value;
+            if (pid) payload.parentId = parseInt(pid);
+            try {
+                let j;
+                if (id) j = await api('/contacts/' + id, { method: 'PUT', body: JSON.stringify(payload) });
+                else j = await api('/contacts', { method: 'POST', body: JSON.stringify(payload) });
+                if (j.success) {
+                    if (payload.relationGroup === 0) {
+                        toast('원장단으로 저장되었습니다. (연락처 목록엔 안 나오며, 원장단 관리에서 확인)');
+                        if (document.getElementById('deptModal').classList.contains('open')) loadDeptList();
+                    } else { toast('저장되었습니다.'); }
+                    closeModal('contactModal'); loadContacts();
+                } else toast(j.message || '저장 실패');
+            } catch (e) { toast('오류가 발생했습니다.'); }
+        }
+        async function deleteContact(id) {
+            if (!confirm('이 연락처를 비활성화(삭제)하시겠습니까?\n소개 체인과 발송 이력은 유지됩니다.')) return;
+            try {
+                let j = await api('/contacts/' + id, { method: 'DELETE' });
+                if (j.success) { toast('비활성화되었습니다.'); loadContacts(); return; }
+                if (j.hasChildren) {
+                    if (confirm(j.message + '\n\n그래도 이 연락처를 비활성화할까요? (하위 소개 고객은 그대로 유지됩니다)')) {
+                        j = await api('/contacts/' + id + '?force=1', { method: 'DELETE' });
+                        if (j.success) { toast('비활성화되었습니다.'); loadContacts(); }
+                        else toast(j.message || '삭제 실패');
+                    }
+                    return;
+                }
+                toast(j.message || '삭제 실패');
+            } catch (e) { toast('오류가 발생했습니다.'); }
+        }
+
+        /* ── 원장단 관리 ── */
+        async function openDeptModal() { document.getElementById('deptModal').classList.add('open'); loadDeptList(); }
+        async function loadDeptList() {
+            const body = document.getElementById('deptBody'); body.innerHTML = '<tr><td colspan="4" class="empty">불러오는 중…</td></tr>';
+            try {
+                const j = await api('/contacts?relationGroup=0');
+                const rows = j.data || [];
+                if (!rows.length) { body.innerHTML = '<tr><td colspan="4" class="empty">등록된 원장님이 없습니다.</td></tr>'; return; }
+                body.innerHTML = rows.map(r => `<tr>
+              <td><b>${esc(r.Name)}</b></td><td class="muted">${esc(r.ReferrerCode) || '-'}</td><td class="muted">${esc(r.Phone) || '-'}</td>
+              <td><button class="icon-btn danger" onclick="delDept(${r.ContactID})">삭제</button></td></tr>`).join('');
+            } catch (e) { body.innerHTML = '<tr><td colspan="4" class="empty">불러오지 못했습니다.</td></tr>'; }
+        }
+        async function addDept() {
+            const name = document.getElementById('dName').value.trim();
+            const code = document.getElementById('dCode').value.trim();
+            const phone = document.getElementById('dPhone').value.trim();
+            if (!name) { toast('성함을 입력하세요.'); return; }
+            try {
+                const j = await api('/contacts', { method: 'POST', body: JSON.stringify({ name, phone: phone || '-', relationGroup: 0, referrerCode: code || null, smsAgreed: false }) });
+                if (j.success) { toast('원장님이 추가되었습니다.'); document.getElementById('dName').value = ''; document.getElementById('dCode').value = ''; document.getElementById('dPhone').value = ''; loadDeptList(); }
+                else toast(j.message || '추가 실패');
+            } catch (e) { toast('오류가 발생했습니다.'); }
+        }
+        async function delDept(id) {
+            if (!confirm('이 원장님을 비활성화(삭제)하시겠습니까?')) return;
+            try {
+                let j = await api('/contacts/' + id, { method: 'DELETE' });
+                if (j.success) { toast('삭제되었습니다.'); loadDeptList(); return; }
+                if (j.hasChildren) { if (confirm(j.message + '\n\n그래도 비활성화할까요?')) { j = await api('/contacts/' + id + '?force=1', { method: 'DELETE' }); if (j.success) { toast('삭제되었습니다.'); loadDeptList(); } } return; }
+                toast(j.message || '삭제 실패');
+            } catch (e) { toast('오류가 발생했습니다.'); }
+        }
+
+        /* ── 소개 관계·단계·코드 갱신 ── */
+        async function refreshCodes() {
+            if (!confirm('소개자(이름) 기준으로 소개 관계·소개단계(Lv)·소개자코드를 다시 계산합니다.\n(소개자가 등록된 사람과 일치하면 그 아래로 연결됩니다)\n진행할까요?')) return;
+            try {
+                const j = await api('/contacts/rebuild-tree', { method: 'POST', body: JSON.stringify({}) });
+                if (j.success) {
+                    toast(`갱신 완료: ${j.updated}건의 소개 관계·단계·코드를 재계산했습니다.`);
+                    if (document.getElementById('tab-tree').classList.contains('active')) loadTree();
+                    else loadContacts();
+                }
+                else toast(j.message || '갱신 실패');
+            } catch (e) { toast('갱신 중 오류가 발생했습니다.'); }
+        }
+
+        /* ── 엑셀 일괄추가 ── */
+        function openBulkModal() { document.getElementById('bulkFile').value = ''; document.getElementById('bulkPreview').innerText = ''; document.getElementById('bulkModal').classList.add('open'); }
+        function downloadBulkTemplate() { downloadCSV('VIP연락처_양식.csv', [['이름', '직함', '연락처', '관계그룹(0원장단/1일반)', '관계', '관계상세', '주소', '수신동의(Y/N)'], ['홍길동', '대표', '010-1234-5678', '1', '지인', '고등학교 동창', '서울시 ...', 'Y']]); }
+        function parseCSV(text) {
+            const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
+            const out = [];
+            for (const line of lines) {
+                const cells = []; let cur = '', q = false;
+                for (let i = 0; i < line.length; i++) {
+                    const c = line[i];
+                    if (q) { if (c == '"') { if (line[i + 1] == '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+                    else { if (c == '"') q = true; else if (c == ',') { cells.push(cur); cur = ''; } else cur += c; }
+                }
+                cells.push(cur); out.push(cells);
+            }
+            return out;
+        }
+        async function uploadBulk() {
+            const f = document.getElementById('bulkFile').files[0];
+            if (!f) { toast('CSV 파일을 선택하세요.'); return; }
+            const text = await f.text();
+            let rows = parseCSV(text);
+            if (!rows.length) { toast('데이터가 없습니다.'); return; }
+            // 머리글 자동 감지
+            const first = rows[0].join('');
+            if (/이름/.test(first) && /연락처/.test(first)) rows = rows.slice(1);
+            const payload = rows.map(c => ({
+                name: (c[0] || '').trim(), jobTitle: (c[1] || '').trim(), phone: (c[2] || '').trim(),
+                relationGroup: (c[3] || '').trim() === '0' ? 0 : 1, relation: (c[4] || '').trim(), relationDetail: (c[5] || '').trim(),
+                address: (c[6] || '').trim(), smsAgreed: ((c[7] || 'Y').trim().toUpperCase() !== 'N')
+            })).filter(r => r.name && r.phone);
+            if (!payload.length) { toast('유효한 행이 없습니다. (이름/연락처 필수)'); return; }
+            try {
+                const j = await api('/contacts/bulk', { method: 'POST', body: JSON.stringify({ rows: payload }) });
+                if (j.success) { toast(`등록 완료: ${j.inserted}건 성공, ${j.skipped}건 제외`); closeModal('bulkModal'); loadContacts(); }
+                else toast(j.message || '등록 실패');
+            } catch (e) { toast('업로드 오류'); }
+        }
+
+        /* ── 소개 트리 ── */
+        function setTreeMode(m) {
+            treeMode = m;
+            document.getElementById('segDept').classList.toggle('on', m === 'dept');
+            document.getElementById('segNormal').classList.toggle('on', m === 'normal');
+            document.getElementById('deptPick').style.display = m === 'dept' ? '' : 'none';
+            document.getElementById('normalPick').style.display = m === 'normal' ? 'flex' : 'none';
+        }
+        async function loadDeptOptions() {
+            try {
+                const j = await api('/contacts?relationGroup=0'); const sel = document.getElementById('treeDeptSel');
+                sel.innerHTML = '<option value="">전체 원장단</option>' + (j.data || []).map(r => `<option value="${r.ContactID}">${esc(r.Name)} ${esc(r.JobTitle) || ''}</option>`).join('');
+            } catch (e) { }
+        }
+        function renderTree(rows, highlightId) {
+            const box = document.getElementById('treeBody');
+            if (!rows.length) { box.innerHTML = '<div class="empty">해당하는 소개 체인이 없습니다.</div>'; return; }
+            // ParentID 기준 부모→자식 맵 구성 (조회 결과에 포함된 노드만)
+            const byId = {}; rows.forEach(r => { byId[r.ContactID] = { ...r, children: [] }; });
+            const roots = [];
+            rows.forEach(r => {
+                const node = byId[r.ContactID];
+                const pid = r.ParentID;
+                if (pid && byId[pid]) byId[pid].children.push(node);
+                else roots.push(node);   // 부모가 결과에 없으면 이 노드를 루트로
+            });
+            // 각 노드 하위 정렬(이름순)
+            const sortCh = n => { n.children.sort((a, b) => (a.Name || '').localeCompare(b.Name || '')); n.children.forEach(sortCh); };
+            roots.forEach(sortCh);
+
+            function nodeHtml(n) {
+                const isDirector = n.RelationGroup === 0;
+                const hl = highlightId && n.ContactID === highlightId ? 'hl' : '';
+                const sub = isDirector
+                    ? ('👑 원장님 · ' + (esc(n.ReferrerCode) || ''))
+                    : (((esc(n.JobTitle) || '') + ' ' + (esc(n.Phone) || '')).trim() || (esc(n.ReferrerCode) || '&nbsp;'));
+                let html = `<li><div class="org-node ${isDirector ? 'org-root' : ''} ${hl}">
+                <div class="n-name">${isDirector ? '👑 ' : ''}${esc(n.Name)}</div>
+                <div class="n-sub">${sub}</div>
+                <span class="org-lv">Lv.${n.Depth}</span>
+              </div>`;
+                if (n.children && n.children.length) {
+                    html += '<ul>' + n.children.map(nodeHtml).join('') + '</ul>';
+                }
+                html += '</li>';
+                return html;
+            }
+            box.innerHTML = '<div class="org"><ul>' + roots.map(nodeHtml).join('') + '</ul></div>';
+        }
+        async function loadTree() {
+            const box = document.getElementById('treeBody'); box.innerHTML = '<div class="empty">불러오는 중…</div>';
+            try {
+                const all = (await api('/contacts')).data || [];
+                if (treeMode === 'dept') {
+                    const sel = document.getElementById('treeDeptSel').value;
+                    if (!sel) { // 전체 원장단 트리
+                        renderTree(all, null); return;
+                    }
+                    const root = all.find(x => String(x.ContactID) === String(sel));
+                    if (!root) { box.innerHTML = '<div class="empty">대상을 찾을 수 없습니다.</div>'; return; }
+                    const sub = all.filter(x => (x.Path || '').startsWith(root.Path));
+                    renderTree(sub, root.ContactID); return;
+                } else {
+                    // 일반: 이름/번호로 인물 찾기 → 그 인물이 속한 체인(루트~해당인물의 하위 전체)
+                    const nm = document.getElementById('treeName').value.trim();
+                    const ph = document.getElementById('treePhone').value.trim();
+                    if (!nm && !ph) { toast('이름 또는 연락처를 입력하세요.'); return; }
+                    const person = all.find(x => (nm && x.Name === nm) || (ph && (x.Phone || '').replace(/-/g, '') === ph.replace(/-/g, '')));
+                    if (!person) { box.innerHTML = '<div class="empty">해당 인물을 찾을 수 없습니다.</div>'; return; }
+                    // 조상 IDs (Path의 각 ID) + 본인 하위 전체
+                    const ancestorIds = (person.Path || '').split('/').filter(Boolean).map(Number);
+                    const ancestors = all.filter(x => ancestorIds.includes(x.ContactID));
+                    const descendants = all.filter(x => (x.Path || '').startsWith(person.Path));
+                    const map = {};[...ancestors, ...descendants].forEach(x => map[x.ContactID] = x);
+                    renderTree(Object.values(map), person.ContactID);
+                }
+            } catch (e) { box.innerHTML = '<div class="empty">불러오지 못했습니다.</div>'; }
+        }
+
+        /* ── 템플릿 ── */
+        async function loadTemplates() {
+            const body = document.getElementById('templatesBody'); body.innerHTML = '<tr><td colspan="4" class="empty">불러오는 중…</td></tr>';
+            try {
+                const j = await api('/templates'); const rows = j.data || [];
+                if (!rows.length) { body.innerHTML = '<tr><td colspan="4" class="empty">템플릿이 없습니다.</td></tr>'; return; }
+                body.innerHTML = rows.map(r => `<tr><td><b>${esc(r.TemplateName)}</b></td>
+              <td class="muted clickable-content" onclick='showSmsPreview(${escAttr(JSON.stringify(r.Content))})' title="클릭하면 문자 미리보기">${esc(String(r.Content || '').slice(0, 60))}${r.Content.length > 60 ? '…' : ''}</td>
+              <td class="muted">${fmtDT(r.UpdatedAt)}</td>
+              <td><div class="row-actions"><button class="icon-btn" onclick='editTemplate(${escAttr(JSON.stringify(r))})'>수정</button>
+              <button class="icon-btn danger" onclick="deleteTemplate(${r.TemplateID})">삭제</button></div></td></tr>`).join('');
+            } catch (e) { body.innerHTML = '<tr><td colspan="4" class="empty">불러오지 못했습니다.</td></tr>'; }
+        }
+        function openTemplateModal() { document.getElementById('templateModalTitle').innerText = '템플릿 추가'; document.getElementById('tId').value = ''; document.getElementById('tName').value = ''; document.getElementById('tContent').value = ''; document.getElementById('templateModal').classList.add('open'); }
+        function editTemplate(r) { document.getElementById('templateModalTitle').innerText = '템플릿 수정'; document.getElementById('tId').value = r.TemplateID; document.getElementById('tName').value = r.TemplateName; document.getElementById('tContent').value = r.Content; document.getElementById('templateModal').classList.add('open'); }
+        async function saveTemplate() {
+            const id = document.getElementById('tId').value;
+            const payload = { templateName: document.getElementById('tName').value.trim(), content: document.getElementById('tContent').value.trim() };
+            if (!payload.templateName || !payload.content) { toast('템플릿명과 내용은 필수입니다.'); return; }
+            try {
+                const j = id ? await api('/templates/' + id, { method: 'PUT', body: JSON.stringify(payload) }) : await api('/templates', { method: 'POST', body: JSON.stringify(payload) });
+                if (j.success) { toast('저장되었습니다.'); closeModal('templateModal'); loadTemplates(); } else toast(j.message || '저장 실패');
+            } catch (e) { toast('오류가 발생했습니다.'); }
+        }
+        async function deleteTemplate(id) { if (!confirm('이 템플릿을 삭제하시겠습니까?')) return; try { const j = await api('/templates/' + id, { method: 'DELETE' }); if (j.success) { toast('삭제되었습니다.'); loadTemplates(); } } catch (e) { toast('오류'); } }
+
+        /* ── 발송 ── */
+        async function loadTemplateOptions() {
+            try {
+                const j = await api('/templates'); const sel = document.getElementById('tplSelect');
+                sel.innerHTML = '<option value="">직접 입력</option>' + (j.data || []).map(t => `<option value="${esc(t.Content)}">${esc(t.TemplateName)}</option>`).join('');
+            } catch (e) { }
+        }
+        function applyTemplate() { const v = document.getElementById('tplSelect').value; if (v) document.getElementById('sendContent').value = v; }
+
+        // 발송 탭 원장님 드롭다운 로드 (소개자코드 기준 발송용)
+        async function loadSendDeptOptions() {
+            try {
+                const j = await api('/contacts?relationGroup=0');
+                const sel = document.getElementById('sDeptSel');
+                sel.innerHTML = '<option value="">전체 원장님 라인</option>' + (j.data || [])
+                    .filter(r => r.ReferrerCode)
+                    .map(r => `<option value="${esc(r.ReferrerCode)}">${esc(r.Name)} (${esc(r.ReferrerCode)})</option>`).join('');
+            } catch (e) { }
+        }
+        // 관계그룹 변경: 원장님별 소개 고객 선택 시 원장님 드롭다운 표시
+        function onSendGroupChange() {
+            const g = document.getElementById('sGroup').value;
+            const show = g === 'dept';
+            document.getElementById('sDeptPickWrap').style.display = show ? '' : 'none';
+            document.getElementById('sSendHelp').style.display = show ? '' : 'none';
+        }
+        function resetTargetFilter() {
+            if (!confirm('문자 발송 화면을 전체 초기화할까요?\n(필터·대상 목록·직접 입력 대상·문자 내용이 모두 지워집니다)')) return;
+            // 1단계 필터
+            document.getElementById('sName').value = '';
+            document.getElementById('sPhone').value = '';
+            document.getElementById('sGroup').value = '';
+            document.getElementById('sDepth').value = '';
+            document.getElementById('sDeptSel').value = '';
+            document.getElementById('sCampaign').value = '';
+            document.getElementById('sDeptPickWrap').style.display = 'none';
+            document.getElementById('sSendHelp').style.display = 'none';
+            // 대상 미리보기 결과
+            previewData = [];
+            document.getElementById('previewCount').innerHTML = '';
+            document.getElementById('targetListCard').style.display = 'none';
+            document.getElementById('targetBody').innerHTML = '';
+            // 직접 입력 대상
+            manualTargets = [];
+            document.getElementById('manualName').value = '';
+            document.getElementById('manualPhone').value = '';
+            const mf = document.getElementById('manualFile'); if (mf) mf.value = '';
+            renderManualChips();
+            // 2단계 문자 내용
+            document.getElementById('tplSelect').value = '';
+            document.getElementById('sendContent').value = '';
+            document.getElementById('campaignName').value = '';
+            updateSendState();
+            toast('문자 발송 화면을 초기화했습니다.');
+        }
+        // 캠페인 목록 로드 (발송여부 확인용)
+        async function loadCampaignOptions() {
+            try {
+                const j = await api('/sms/campaigns');
+                const dl = document.getElementById('campaignList');
+                dl.innerHTML = (j.data || []).map(c => `<option value="${esc(c)}">`).join('');
+            } catch (e) { }
+        }
+        function sentBadge(t) {
+            if (t.Sent === 1 || t.Sent === true) return '<span class="badge badge-sent">발송됨</span>';
+            return '<span class="badge badge-unsent">미발송</span>';
+        }
+        function renderTargetList() {
+            document.getElementById('targetCountPill').innerText = previewData.length + '명';
+            document.getElementById('previewCount').innerHTML = '<span class="count-pill">대상 ' + previewData.length + '명</span>';
+            document.getElementById('targetListCard').style.display = '';
+            document.getElementById('targetBody').innerHTML = previewData.length
+                ? previewData.map(t => `<tr><td>${esc(t.Name)}</td><td>${esc(t.JobTitle) || '-'}</td><td>${esc(t.Phone)}</td><td>${groupBadge(t)}</td><td>${sentBadge(t)}</td><td class="muted">${t.Depth}</td></tr>`).join('')
+                : '<tr><td colspan="6" class="empty">조건에 맞는 대상이 없습니다.</td></tr>';
+            updateSendState();
+        }
+        // 발송자 제외: 선택 캠페인 기준 이미 발송된 사람을 대상에서 뺌
+        function excludeSent() {
+            if (!previewData.length) { toast('먼저 대상 미리보기를 실행하세요.'); return; }
+            const camp = document.getElementById('sCampaign').value.trim();
+            if (!camp) { toast('캠페인을 선택하면 발송여부로 제외할 수 있습니다.'); return; }
+            const before = previewData.length;
+            previewData = previewData.filter(t => !(t.Sent === 1 || t.Sent === true));
+            const removed = before - previewData.length;
+            renderTargetList();
+            toast(removed > 0 ? `이미 발송된 ${removed}명 제외 → 미발송 ${previewData.length}명` : '이미 발송된 대상이 없습니다.');
+        }
+        async function previewTargets() {
+            const g = document.getElementById('sGroup').value;
+            const camp = document.getElementById('sCampaign').value.trim();
+            const payload = {
+                name: document.getElementById('sName').value.trim() || undefined, phone: document.getElementById('sPhone').value.trim() || undefined,
+                depth: document.getElementById('sDepth').value !== '' ? parseInt(document.getElementById('sDepth').value) : undefined,
+                campaign: camp || undefined
+            };
+            if (g === 'dept') {
+                const code = document.getElementById('sDeptSel').value;
+                if (code) payload.referrerCode = code;
+                else payload.referrerCodeAny = true;
+            } else if (g === '1') {
+                payload.relationGroup = 1;
+            }
+            // 캠페인 선택 시, 발송 캠페인명도 동일하게 맞춰 이어보내기 편하도록
+            if (camp) document.getElementById('campaignName').value = camp;
+            try {
+                const j = await api('/sms/preview', { method: 'POST', body: JSON.stringify(payload) });
+                previewData = j.data || [];
+                renderTargetList();
+            } catch (e) { toast('미리보기 실패'); }
+        }
+        // 발송 탭: 작성한 문자를 실제 발송 형태로 미리보기 (대상 있으면 첫 대상 값으로 치환)
+        function previewSms() {
+            const content = document.getElementById('sendContent').value;
+            if (!content.trim()) { toast('문자 내용을 입력하세요.'); return; }
+            let sample = content;
+            const first = previewData[0] || manualTargets[0];
+            if (first) {
+                sample = content
+                    .replace(/\{이름\}/g, first.Name || first.name || '')
+                    .replace(/\{직함\}/g, first.JobTitle || '')
+                    .replace(/\{주소\}/g, first.Address || '');
+            }
+            showSmsPreview(sample);
+        }
+        function addManual() {
+            const name = document.getElementById('manualName').value.trim();
+            const phone = document.getElementById('manualPhone').value.trim();
+            if (!phone) { toast('연락처를 입력하세요.'); return; }
+            manualTargets.push({ name, phone });
+            document.getElementById('manualName').value = ''; document.getElementById('manualPhone').value = '';
+            renderManualChips(); updateSendState();
+        }
+        function renderManualChips() {
+            document.getElementById('manualChips').innerHTML = manualTargets.map((m, i) => `<span class="chip">${esc(m.name || '(이름없음)')} · ${esc(m.phone)} <button onclick="removeManual(${i})">✕</button></span>`).join('');
+        }
+        function removeManual(i) { manualTargets.splice(i, 1); renderManualChips(); updateSendState(); }
+        // 직접 입력 대상 양식(CSV) 내려받기
+        function downloadManualTemplate() {
+            downloadCSV('직접입력_대상_양식.csv', [['이름', '연락처'], ['홍길동', '010-1234-5678'], ['', '010-2222-3333']]);
+        }
+        // 직접 입력 대상 CSV 일괄 업로드
+        async function uploadManualCsv() {
+            const f = document.getElementById('manualFile').files[0];
+            if (!f) return;
+            const text = await f.text();
+            let rows = parseCSV(text);
+            if (rows.length) {
+                const first = rows[0].join('');
+                if (/이름/.test(first) && /연락처/.test(first)) rows = rows.slice(1);   // 머리글 제거
+            }
+            let added = 0, skipped = 0;
+            rows.forEach(c => {
+                const name = (c[0] || '').trim();
+                const phone = (c[1] || '').trim();
+                if (phone) { manualTargets.push({ name, phone }); added++; } else skipped++;
+            });
+            document.getElementById('manualFile').value = '';
+            renderManualChips(); updateSendState();
+            toast(`직접 입력 ${added}명 추가${skipped ? `, ${skipped}건 제외(연락처 없음)` : ''}`);
+        }
+        function updateSendState() {
+            const total = previewData.length + manualTargets.length;
+            const warn = document.getElementById('sendWarn');
+            if (total >= 10) { warn.style.display = ''; warn.innerHTML = '⚠️ 총 ' + total + '명에게 한 번에 발송됩니다. 대상을 확인 후 발송하세요.'; }
+            else warn.style.display = 'none';
+            document.getElementById('sendHint').innerText = total ? `발송 대상 총 ${total}명` : '대상 미리보기 또는 직접 입력 대상을 추가하세요.';
+        }
+        async function confirmSend() {
+            const content = document.getElementById('sendContent').value.trim();
+            const total = previewData.length + manualTargets.length;
+            if (!content) { toast('문자 내용을 입력하세요.'); return; }
+            if (!total) { toast('발송 대상이 없습니다.'); return; }
+            if (!confirm(total + '명에게 문자를 발송합니다.\n계속하시겠습니까?')) return;
+            const payload = {
+                contactIds: previewData.map(t => t.ContactID), manualTargets,
+                content, campaignName: document.getElementById('campaignName').value.trim() || undefined, senderName: (localStorage.getItem('adminName') || '')
+            };
+            const btn = document.getElementById('sendBtn'); btn.disabled = true;
+            try {
+                const j = await api('/sms/send', { method: 'POST', body: JSON.stringify(payload) });
+                if (j.success) { toast(`발송 완료: ${j.sent}명 성공, ${j.failed}명 실패 (총 ${j.total})`); manualTargets = []; renderManualChips(); updateSendState(); }
+                else toast(j.message || '발송 실패');
+            } catch (e) { toast('발송 중 오류'); }
+            btn.disabled = false;
+        }
+
+        /* ── 이력 ── */
+        let historyCache = [];
+        async function loadHistory() {
+            const body = document.getElementById('historyBody'); body.innerHTML = '<tr><td colspan="7" class="empty">불러오는 중…</td></tr>';
+            const qs = new URLSearchParams();
+            const from = document.getElementById('hFrom').value; if (from) qs.set('from', from);
+            const to = document.getElementById('hTo').value; if (to) qs.set('to', to);
+            const nm = document.getElementById('hName').value.trim(); if (nm) qs.set('name', nm);
+            const ph = document.getElementById('hPhone').value.trim(); if (ph) qs.set('phone', ph);
+            const c = document.getElementById('hCampaign').value.trim(); if (c) qs.set('campaign', c);
+            try {
+                const j = await api('/sms/history?' + qs.toString()); const rows = j.data || []; historyCache = rows;
+                if (!rows.length) { body.innerHTML = '<tr><td colspan="7" class="empty">발송 이력이 없습니다.</td></tr>'; return; }
+                body.innerHTML = rows.map(r => `<tr><td class="muted">${fmtDT(r.SentAt)}</td><td>${esc(r.Name) || '-'}</td><td>${esc(r.Phone) || '-'}</td>
+              <td class="muted clickable-content" onclick='showSmsPreview(${escAttr(JSON.stringify(r.MessageBody || ""))})' title="클릭하면 문자 미리보기">${esc(String(r.MessageBody || '').slice(0, 40))}${r.MessageBody && r.MessageBody.length > 40 ? '…' : ''}</td>
+              <td>${esc(r.SenderName) || '-'}</td><td>${r.IsSuccess ? '<span class="badge badge-ok">성공</span>' : '<span class="badge badge-fail">실패</span>'}</td>
+              <td class="muted">${esc(r.CampaignName) || '-'}</td></tr>`).join('');
+            } catch (e) { body.innerHTML = '<tr><td colspan="7" class="empty">불러오지 못했습니다.</td></tr>'; }
+        }
+        function downloadHistoryExcel() {
+            if (!historyCache.length) { toast('내려받을 이력이 없습니다.'); return; }
+            const head = ['발송일시', '이름', '연락처', '내용', '담당자', '결과', '캠페인'];
+            const rows = [head, ...historyCache.map(r => [fmtDT(r.SentAt), r.Name || '', r.Phone || '', r.MessageBody || '', r.SenderName || '', r.IsSuccess ? '성공' : '실패', r.CampaignName || ''])];
+            downloadCSV('VIP발송이력_' + new Date().toISOString().split('T')[0] + '.csv', rows);
+        }
+
+        /* ── 초기화 ── */
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!TOKEN) { alert('로그인이 필요합니다.'); location.href = '/admin/admin-login.html'; return; }
+            const an = localStorage.getItem('adminName') || '관리자'; const ar = localStorage.getItem('adminRole') || '';
+            document.getElementById('adminName').innerText = an + (ar ? ' ' + ar : '');
+            document.getElementById('adminDept').innerText = localStorage.getItem('adminDept') || '부서정보';
+            loadContacts();
+            document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); }));
+        });
+    </script>
+</body>
+</html>

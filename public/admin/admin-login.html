@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>관리자 로그인</title>
+    <style>
+        body {
+            font-family: 'Noto Sans KR';
+            background: #f4f7fb;
+        }
+
+        .login-box {
+            width: 350px;
+            margin: 120px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            text-align: center;
+            color: #2a7be4;
+            margin-bottom: 25px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: #2a7be4;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-box" id="loginBox">
+        <h2>관리자 로그인</h2>
+        <input id="loginId"
+               placeholder="아이디">
+        <input id="password"
+               type="password"
+               placeholder="비밀번호">
+        <button onclick="login()">
+            로그인
+        </button>
+    </div>
+
+    <!-- ⭐ 외부망 로그인 2차 인증 (텔레그램 인증코드) -->
+    <div class="login-box" id="otpBox" style="display:none;">
+        <h2>🔑 2차 인증</h2>
+        <p style="font-size:13px;color:#666;text-align:center;margin-bottom:18px;line-height:1.6;">
+            병원 외부에서 접속하셨습니다.<br>
+            텔레그램(VIP 알림방)으로 받은 인증코드를 입력해주세요.<br>
+            <span style="color:#999;">(5분 유효)</span>
+        </p>
+        <input id="otpCode"
+               placeholder="인증코드 6자리"
+               inputmode="numeric"
+               autocomplete="one-time-code"
+               maxlength="6">
+        <button onclick="submitOtp()">
+            확인
+        </button>
+        <button onclick="backToLogin()"
+                style="background:#fff;color:#2a7be4;border:1px solid #2a7be4;margin-top:8px;">
+            처음으로
+        </button>
+    </div>
+
+    <div class="login-box" id="unlockBox" style="display:none;">
+        <h2>🔒 계정 잠금</h2>
+        <p style="font-size:13px;color:#666;text-align:center;margin-bottom:18px;line-height:1.6;">
+            5회 이상 로그인에 실패하여 계정이 잠겼습니다.<br>
+            텔레그램으로 받은 인증코드를 입력해주세요.
+        </p>
+        <input id="unlockCode"
+               placeholder="인증코드 6자리"
+               inputmode="numeric"
+               maxlength="6">
+        <button onclick="submitUnlock()">
+            잠금 해제
+        </button>
+        <button id="resendBtn" onclick="resendCode()" disabled
+                style="background:#fff;color:#2a7be4;border:1px solid #2a7be4;margin-top:8px;">
+            인증코드 재발송
+        </button>
+    </div>
+    <script>
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                // ⭐ 지금 보이는 화면에 맞는 동작 실행 (2차 인증·잠금 해제 화면에서도 Enter 사용)
+                if (document.getElementById("otpBox").style.display === "block") submitOtp();
+                else if (document.getElementById("unlockBox").style.display === "block") submitUnlock();
+                else login();
+            }
+        });
+    </script>
+    <script>
+        // ⭐ 버튼 연타·Enter 중복으로 같은 요청이 두 번 가지 않도록
+        let loginBusy = false;
+        let otpBusy = false;
+
+        async function login() {
+            if (loginBusy) return;
+            const loginId = document.getElementById("loginId").value;
+            const password = document.getElementById("password").value;
+            if (!loginId || !password) {
+                alert("아이디/비밀번호 입력");
+                return;
+            }
+            loginBusy = true;
+            try {
+                const res = await fetch("/api/admin/login", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        loginId,
+                        password
+                    })
+                });
+                const result = await res.json();
+                if (result.success) {
+                    finishLogin(result);
+                } else if (result.otpRequired) {
+                    // 외부망 → 2차 인증 화면
+                    showOtp(result.otpTicket);
+                } else if (result.locked) {
+                    // 계정 잠금 → 코드 입력 화면 표시
+                    showUnlock();
+                } else {
+                    let msg = "로그인 실패";
+                    if (typeof result.remaining === 'number') msg += ` (${result.remaining}회 남음)`;
+                    alert(msg);
+                }
+            } catch (err) {
+                console.error(err);
+                alert("서버 오류");
+            } finally {
+                loginBusy = false;
+            }
+        }
+
+        /* ── 로그인 완료 (일반·2차 인증 공통) ── */
+        function finishLogin(result) {
+            localStorage.setItem("adminToken", result.token);
+            localStorage.setItem("adminName", result.adminName || '');
+            localStorage.setItem("adminDept", result.DeptName || result.adminDept || '-');
+            location.href = "/admin/admin-list.html";
+        }
+
+        /* ── 외부망 2차 인증 UI ── */
+        let otpTicket = null;
+        function showOtp(ticket) {
+            otpTicket = ticket;
+            document.getElementById("loginBox").style.display = "none";
+            document.getElementById("otpBox").style.display = "block";
+            document.getElementById("otpCode").value = "";
+            document.getElementById("otpCode").focus();
+        }
+        function backToLogin() {
+            otpTicket = null;
+            document.getElementById("otpBox").style.display = "none";
+            document.getElementById("loginBox").style.display = "block";
+            document.getElementById("password").value = "";
+            document.getElementById("otpCode").value = "";
+        }
+        async function submitOtp() {
+            const code = document.getElementById("otpCode").value.trim();
+            if (!code) { alert("인증코드를 입력하세요."); return; }
+            if (otpBusy) return;
+            otpBusy = true;
+            try {
+                const res = await fetch("/api/admin/login/otp", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ otpTicket, code })
+                });
+                const result = await res.json();
+                if (result.success) {
+                    finishLogin(result);
+                } else {
+                    alert(result.message || "인증에 실패했습니다.");
+                    if (result.restart) backToLogin();
+                    else document.getElementById("otpCode").select();
+                }
+            } catch (err) {
+                console.error(err);
+                alert("서버 오류");
+            } finally {
+                otpBusy = false;
+            }
+        }
+
+        /* ── 잠금 해제 UI ── */
+        let resendTimer = null;
+        function showUnlock() {
+            document.getElementById("loginBox").style.display = "none";
+            document.getElementById("unlockBox").style.display = "block";
+            startResendCountdown(300); // 5분
+        }
+        function startResendCountdown(sec) {
+            const btn = document.getElementById("resendBtn");
+            btn.disabled = true;
+            clearInterval(resendTimer);
+            let remain = sec;
+            const tick = () => {
+                const m = String(Math.floor(remain / 60)).padStart(2, '0');
+                const s = String(remain % 60).padStart(2, '0');
+                btn.innerText = `재발송 (${m}:${s})`;
+                if (remain <= 0) {
+                    clearInterval(resendTimer);
+                    btn.disabled = false;
+                    btn.innerText = "인증코드 재발송";
+                }
+                remain--;
+            };
+            tick();
+            resendTimer = setInterval(tick, 1000);
+        }
+        async function submitUnlock() {
+            const loginId = document.getElementById("loginId").value;
+            const code = document.getElementById("unlockCode").value.trim();
+            if (!code) { alert("인증코드를 입력하세요."); return; }
+            try {
+                const res = await fetch("/api/admin/unlock", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ loginId, code })
+                });
+                const result = await res.json();
+                if (result.success) {
+                    alert("잠금이 해제되었습니다. 다시 로그인해주세요.");
+                    clearInterval(resendTimer);
+                    document.getElementById("unlockBox").style.display = "none";
+                    document.getElementById("loginBox").style.display = "block";
+                    document.getElementById("password").value = "";
+                    document.getElementById("unlockCode").value = "";
+                } else {
+                    alert(result.message || "인증코드가 올바르지 않습니다.");
+                }
+            } catch (err) {
+                console.error(err);
+                alert("서버 오류");
+            }
+        }
+        async function resendCode() {
+            const loginId = document.getElementById("loginId").value;
+            try {
+                const res = await fetch("/api/admin/unlock/resend", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ loginId })
+                });
+                const result = await res.json();
+                if (result.success) {
+                    alert("인증코드를 다시 발송했습니다.");
+                    startResendCountdown(300);
+                } else {
+                    alert(result.message || "재발송에 실패했습니다.");
+                }
+            } catch (err) {
+                console.error(err);
+                alert("서버 오류");
+            }
+        }
+    </script>
+</body>
+</html>

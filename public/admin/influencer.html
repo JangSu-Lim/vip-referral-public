@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>인플루언서 링크 관리 | 샘플 안과</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --blue: #2a7be4;
+            --blue-light: #e8f1fd;
+            --blue-dark: #1a5fbf;
+            --bg: #f4f7fb;
+            --white: #fff;
+            --border: #eaedf2;
+            --text: #1a1a2e;
+            --sub: #8a8f98;
+            --muted: #aab;
+            --green: #1e6b4f;
+            --sidebar-w: 220px;
+        }
+
+        body {
+            font-family: 'Noto Sans KR',sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.6
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh
+        }
+
+        .sidebar {
+            width: var(--sidebar-w);
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            z-index: 100
+        }
+
+        .sidebar-logo {
+            height: 56px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer
+        }
+
+            .sidebar-logo img {
+                max-height: 40px;
+                max-width: 150px
+            }
+
+        .sidebar-menu-label {
+            font-size: 11px;
+            color: #bbb;
+            font-weight: 600;
+            letter-spacing: .08em;
+            padding: 18px 20px 8px
+        }
+
+        .menu, .sidebar-bottom {
+            list-style: none;
+            padding: 0 12px
+        }
+
+        .menu {
+            flex: 1
+        }
+
+            .menu li, .sidebar-bottom li {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 11px 12px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 14px;
+                font-weight: 500;
+                color: #555;
+                margin-bottom: 2px
+            }
+
+                .menu li:hover, .sidebar-bottom li:hover {
+                    background: var(--bg)
+                }
+
+                .menu li.active {
+                    background: var(--blue-light);
+                    color: var(--blue);
+                    font-weight: 700
+                }
+
+                .menu li .icon, .sidebar-bottom li .icon {
+                    width: 18px;
+                    text-align: center
+                }
+
+        .sidebar-bottom {
+            padding-bottom: 16px
+        }
+
+        .main {
+            margin-left: var(--sidebar-w);
+            flex: 1;
+            min-width: 0
+        }
+
+        .topbar {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            height: 56px;
+            display: flex;
+            align-items: center;
+            padding: 0 28px;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+            font-weight: 700;
+            color: var(--blue)
+        }
+
+        .wrap {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 28px 32px 64px
+        }
+
+        .card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px 24px;
+            margin-bottom: 22px
+        }
+
+            .card h2 {
+                font-size: 16px;
+                font-weight: 700;
+                margin-bottom: 16px
+            }
+
+        .gen-row {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+            flex-wrap: wrap
+        }
+
+        .fg {
+            display: flex;
+            flex-direction: column;
+            gap: 6px
+        }
+
+            .fg label {
+                font-size: 12px;
+                font-weight: 600;
+                color: #555
+            }
+
+            .fg input {
+                border: 1px solid var(--border);
+                border-radius: 9px;
+                padding: 10px 13px;
+                font-size: 14px;
+                font-family: inherit;
+                outline: none;
+                width: 200px
+            }
+
+                .fg input:focus {
+                    border-color: var(--blue);
+                    box-shadow: 0 0 0 3px rgba(42,123,228,.1)
+                }
+
+        .btn {
+            border: none;
+            border-radius: 9px;
+            padding: 11px 20px;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            background: var(--blue);
+            color: #fff
+        }
+
+            .btn:hover {
+                background: var(--blue-dark)
+            }
+
+            .btn.ghost {
+                background: var(--white);
+                border: 1px solid var(--border);
+                color: #555;
+                font-weight: 500;
+                padding: 7px 12px
+            }
+
+        .result {
+            margin-top: 16px;
+            padding: 14px 16px;
+            background: var(--blue-light);
+            border-radius: 10px;
+            display: none
+        }
+
+            .result.show {
+                display: block
+            }
+
+            .result .lk {
+                display: flex;
+                gap: 8px;
+                align-items: center;
+                margin-top: 8px
+            }
+
+                .result .lk input {
+                    flex: 1;
+                    border: 1px solid #cfe0f7;
+                    border-radius: 8px;
+                    padding: 9px 12px;
+                    font-size: 13px;
+                    background: #fff;
+                    font-family: inherit
+                }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px
+        }
+
+        th, td {
+            padding: 11px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap
+        }
+
+        th {
+            font-size: 12px;
+            color: var(--sub);
+            font-weight: 600;
+            background: #fafbfc
+        }
+
+            td.num, th.num {
+                text-align: right
+            }
+
+        tbody tr:hover {
+            background: #fafbfe
+        }
+
+        .name {
+            font-weight: 700
+        }
+
+        .rate {
+            display: inline-block;
+            min-width: 44px;
+            text-align: right;
+            font-weight: 600;
+            color: var(--blue)
+        }
+
+        .bar {
+            height: 6px;
+            background: #eef2f7;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 4px
+        }
+
+            .bar i {
+                display: block;
+                height: 100%;
+                background: var(--blue)
+            }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 40px 0
+        }
+
+        .mini-link {
+            color: var(--blue);
+            cursor: pointer;
+            font-size: 12px;
+            text-decoration: underline
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #222;
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 9px;
+            font-size: 14px;
+            opacity: 0;
+            transition: .3s;
+            pointer-events: none;
+            z-index: 200
+        }
+
+            .toast.show {
+                opacity: 1
+            }
+
+        .funnel {
+            font-size: 12px;
+            color: var(--sub);
+            margin-top: 2px
+        }
+
+        @media(max-width:768px) {
+            .sidebar {
+                display: none
+            }
+
+            .main {
+                margin-left: 0
+            }
+
+            .fg input {
+                width: 100%
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo" ondblclick="location.href='/admin/admin-login.html'">
+                <img src="/images/logo.png" alt="샘플 안과" onerror="this.outerHTML='<b style=&quot;color:#2a7be4&quot;>샘플 안과</b>'">
+            </div>
+            <div class="sidebar-menu-label">MENU</div>
+            <ul class="menu">
+                <li onclick="location.href='/admin/admin-list.html'"><span class="icon">📋</span> 수술 기록 관리</li>
+                <li onclick="location.href='/statistics.html'"><span class="icon">📊</span> 통계 분석</li>
+                <li onclick="location.href='/VIP/vip-contacts.html'"><span class="icon">📇</span> VIP 문자발송</li>
+                <li class="active"><span class="icon">📣</span> 인플루언서 링크</li>
+            </ul>
+            <ul class="sidebar-bottom">
+                <li onclick="logout()"><span class="icon">↩️</span> 로그아웃</li>
+            </ul>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">인플루언서 링크 관리</header>
+            <div class="wrap">
+
+                <div class="card">
+                    <h2>인플루언서 링크 생성</h2>
+                    <div class="gen-row">
+                        <div class="fg"><label>이름</label><input id="inName" placeholder="인플루언서 이름" maxlength="30"></div>
+                        <div class="fg"><label>연락처</label><input id="inPhone" placeholder="010-0000-0000" maxlength="13"></div>
+                        <button class="btn" onclick="createLink()">생성하기</button>
+                    </div>
+                    <div class="result" id="result">
+                        <div><b id="rName"></b> 님의 소개 링크가 생성되었습니다.</div>
+                        <div class="lk">
+                            <input id="rLink" readonly onclick="this.select()">
+                            <button class="btn" onclick="copyLink()">링크 복사</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>성과 현황</h2>
+                    <div id="statsWrap">
+                        <div class="empty">불러오는 중…</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const token = localStorage.getItem('adminToken');
+        if (!token) { alert('관리자 로그인이 필요합니다.'); location.href = '/admin/admin-login.html'; }
+        const authHeaders = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
+
+        function toast(m) { const t = document.getElementById('toast'); t.innerText = m; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2400); }
+        function logout() { localStorage.removeItem('adminToken'); location.href = '/admin/admin-login.html'; }
+        function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+        /* 전화번호 하이픈 */
+        document.getElementById('inPhone').addEventListener('input', function () {
+            let v = this.value.replace(/[^0-9]/g, '').slice(0, 11);
+            if (v.length >= 8) v = v.replace(/(\d{3})(\d{4})(\d{1,4})/, '$1-$2-$3');
+            else if (v.length >= 4) v = v.replace(/(\d{3})(\d{1,4})/, '$1-$2');
+            this.value = v;
+        });
+
+        async function createLink() {
+            const name = document.getElementById('inName').value.trim();
+            const phone = document.getElementById('inPhone').value.trim();
+            if (!name) { toast('이름을 입력하세요.'); return; }
+            try {
+                const res = await fetch('/api/admin/influencer', { method: 'POST', headers: authHeaders, body: JSON.stringify({ name, phone }) });
+                if (res.status === 401) { toast('인증이 만료되었습니다.'); return; }
+                const j = await res.json();
+                if (!j.success) { toast(j.message || '생성 실패'); return; }
+                document.getElementById('rName').innerText = name;
+                document.getElementById('rLink').value = j.link;
+                document.getElementById('result').classList.add('show');
+                document.getElementById('inName').value = '';
+                document.getElementById('inPhone').value = '';
+                loadStats();
+            } catch (e) { toast('서버 연결 실패'); }
+        }
+
+        function copyLink() {
+            const el = document.getElementById('rLink');
+            el.select();
+            navigator.clipboard.writeText(el.value).then(() => toast('링크가 복사되었습니다.')).catch(() => { document.execCommand('copy'); toast('링크가 복사되었습니다.'); });
+        }
+
+        function copyRow(link) {
+            navigator.clipboard.writeText(link).then(() => toast('링크가 복사되었습니다.')).catch(() => toast('복사 실패'));
+        }
+
+        function rate(n, d) { if (!d) return '-'; return Math.round(n / d * 100) + '%'; }
+
+        async function loadStats() {
+            const wrap = document.getElementById('statsWrap');
+            try {
+                const res = await fetch('/api/admin/influencer/stats', { headers: authHeaders });
+                if (res.status === 401) { wrap.innerHTML = '<div class="empty">인증이 만료되었습니다.</div>'; return; }
+                const j = await res.json();
+                const rows = j.data || [];
+                if (!rows.length) { wrap.innerHTML = '<div class="empty">아직 생성된 인플루언서 링크가 없습니다.</div>'; return; }
+
+                const base = location.origin;
+                wrap.innerHTML = `
+          <table>
+            <thead><tr>
+              <th>이름</th><th>연락처</th>
+              <th class="num">방문</th><th class="num">신청</th><th class="num">예약</th><th class="num">수술</th>
+              <th class="num">신청전환</th><th>링크</th>
+            </tr></thead>
+            <tbody>
+            ${rows.map(r => {
+                    const link = `${base}/influencer/influencer-apply.html?ref=${r.RefToken}`;
+                    const conv = r.Visits ? Math.round(r.Applied / r.Visits * 100) : 0;
+                    return `<tr>
+                <td class="name">${esc(r.Name)}</td>
+                <td>${esc(r.CALL_NUM || '-')}</td>
+                <td class="num">${r.Visits}</td>
+                <td class="num">${r.Applied}</td>
+                <td class="num">${r.Reserved}</td>
+                <td class="num">${r.Surgery}</td>
+                <td class="num">
+                  <span class="rate">${rate(r.Applied, r.Visits)}</span>
+                  <div class="bar"><i style="width:${conv}%"></i></div>
+                </td>
+                <td><span class="mini-link" onclick="copyRow('${link}')">복사</span></td>
+              </tr>`;
+                }).join('')}
+            </tbody>
+          </table>
+          <div class="funnel">· 신청전환 = 신청 ÷ 방문 · 방문은 링크 열람 기준(세션당 1회)</div>
+        `;
+            } catch (e) { wrap.innerHTML = '<div class="empty">불러오기 실패</div>'; }
+        }
+
+        loadStats();
+    </script>
+</body>
+</html>

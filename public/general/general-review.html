@@ -1,0 +1,1101 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>수술후기 | 샘플 안과</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --blue: #2a7be4;
+            --blue-light: #e8f1fd;
+            --blue-dark: #1a5fbf;
+            --bg: #f4f7fb;
+            --white: #fff;
+            --border: #eaedf2;
+            --text: #1a1a2e;
+            --text-sub: #777;
+            --text-muted: #aab;
+            --star: #f5a623;
+            --red: #e84040;
+            --sidebar-w: 220px;
+        }
+
+        body {
+            font-family: 'Noto Sans KR',sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* ── 공통 레이아웃(사이드바+메인) ── */
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: var(--sidebar-w);
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .sidebar-logo {
+            cursor: pointer;
+            height: 56px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .sidebar-logo .logo-image {
+                max-height: 44px;
+                max-width: 160px;
+            }
+
+            .sidebar-logo .logo-text {
+                font-size: 15px;
+                font-weight: 700;
+                color: var(--blue);
+            }
+
+        .menu-label {
+            font-size: 11px;
+            color: #bbb;
+            font-weight: 600;
+            letter-spacing: .08em;
+            padding: 18px 20px 8px;
+        }
+
+        .menu {
+            list-style: none;
+            padding: 0 12px;
+            flex: 1;
+        }
+
+            .menu li {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 11px 12px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 14px;
+                font-weight: 500;
+                color: #555;
+                margin-bottom: 2px;
+                transition: background .15s;
+            }
+
+                .menu li:hover {
+                    background: var(--bg);
+                }
+
+                .menu li.active {
+                    background: var(--blue-light);
+                    color: var(--blue);
+                    font-weight: 700;
+                }
+
+                .menu li .icon {
+                    font-size: 15px;
+                    width: 18px;
+                    text-align: center;
+                }
+
+        .menu-toggle {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: none;
+            border: none;
+            font-size: 22px;
+            color: var(--blue);
+            cursor: pointer;
+            padding: 4px 6px;
+            line-height: 1;
+            margin-right: 4px;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.4);
+            z-index: 99;
+        }
+
+        .main {
+            margin-left: var(--sidebar-w);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .topbar {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            padding: 0 28px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        .topbar-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--blue);
+        }
+
+        @media(max-width:768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform .25s;
+            }
+
+                .sidebar.open {
+                    transform: translateX(0);
+                }
+
+            .sidebar-overlay.show {
+                display: block;
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .menu-toggle {
+                display: flex;
+            }
+        }
+
+        /* 히어로 */
+        .hero {
+            background: linear-gradient(180deg,#eef4fd 0%,var(--bg) 100%);
+            padding: 56px 40px 40px;
+            text-align: center;
+        }
+
+            .hero h1 {
+                font-size: 30px;
+                font-weight: 700;
+                letter-spacing: -0.02em;
+                margin-bottom: 12px;
+            }
+
+                .hero h1 .accent {
+                    color: var(--blue);
+                }
+
+            .hero p {
+                font-size: 15px;
+                color: var(--text-sub);
+                max-width: 520px;
+                margin: 0 auto;
+            }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 28px;
+        }
+
+            .hero-stats .st {
+                text-align: center;
+            }
+
+                .hero-stats .st .num {
+                    font-size: 24px;
+                    font-weight: 700;
+                    color: var(--blue);
+                }
+
+                .hero-stats .st .lbl {
+                    font-size: 12px;
+                    color: var(--text-sub);
+                    margin-top: 2px;
+                }
+
+        /* 본문 래퍼 */
+        .wrap {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 28px 40px 80px;
+        }
+
+        /* 툴바: 카테고리 필터 + 작성 버튼 */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .cats {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .cat {
+            padding: 8px 16px;
+            border-radius: 22px;
+            border: 1px solid var(--border);
+            background: var(--white);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-sub);
+            cursor: pointer;
+            transition: .15s;
+            white-space: nowrap;
+        }
+
+            .cat:hover {
+                border-color: var(--blue);
+                color: var(--blue);
+            }
+
+            .cat.active {
+                background: var(--blue);
+                border-color: var(--blue);
+                color: #fff;
+            }
+
+        .write-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 11px 20px;
+            border: none;
+            border-radius: 10px;
+            background: var(--blue);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: .15s;
+            white-space: nowrap;
+        }
+
+            .write-btn:hover {
+                background: var(--blue-dark);
+            }
+
+        /* 후기 카드 그리드 */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 20px;
+        }
+
+        .rcard {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform .15s, box-shadow .15s;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+            .rcard:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 24px rgba(42,123,228,.12);
+            }
+
+            .rcard.mine {
+                border-color: var(--blue);
+            }
+
+            .rcard .thumb {
+                height: 150px;
+                background: var(--blue-light);
+                position: relative;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: #9cc2f0;
+                font-size: 30px;
+            }
+
+            .rcard .tag {
+                position: absolute;
+                top: 12px;
+                left: 12px;
+                background: rgba(255,255,255,.92);
+                color: var(--blue);
+                font-size: 11px;
+                font-weight: 700;
+                padding: 4px 10px;
+                border-radius: 20px;
+            }
+
+            .rcard .mine-tag {
+                position: absolute;
+                top: 12px;
+                right: 12px;
+                background: var(--blue);
+                color: #fff;
+                font-size: 11px;
+                font-weight: 700;
+                padding: 4px 10px;
+                border-radius: 20px;
+            }
+
+            .rcard .body {
+                padding: 16px 18px 18px;
+                display: flex;
+                flex-direction: column;
+                flex: 1;
+            }
+
+            .rcard .stars {
+                color: var(--star);
+                font-size: 13px;
+                letter-spacing: 1px;
+                margin-bottom: 7px;
+            }
+
+            .rcard .title {
+                font-size: 15px;
+                font-weight: 700;
+                margin-bottom: 6px;
+                letter-spacing: -0.01em;
+            }
+
+            .rcard .excerpt {
+                font-size: 13px;
+                color: var(--text-sub);
+                line-height: 1.6;
+                flex: 1;
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+
+            .rcard .meta {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin-top: 14px;
+                padding-top: 12px;
+                border-top: 1px solid var(--border);
+            }
+
+            .rcard .avatar {
+                width: 28px;
+                height: 28px;
+                border-radius: 50%;
+                background: var(--blue-light);
+                color: var(--blue);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 12px;
+                font-weight: 700;
+            }
+
+            .rcard .who {
+                font-size: 12px;
+            }
+
+                .rcard .who b {
+                    font-weight: 700;
+                }
+
+                .rcard .who span {
+                    color: var(--text-muted);
+                }
+
+        .empty {
+            grid-column: 1/-1;
+            text-align: center;
+            padding: 60px 0;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* 모달 공통 */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(20,30,50,.5);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+            .modal.open {
+                display: flex;
+            }
+
+        .modal-box {
+            background: var(--white);
+            border-radius: 18px;
+            width: 100%;
+            max-width: 560px;
+            max-height: 90vh;
+            overflow: auto;
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            background: var(--white);
+        }
+
+            .modal-head h3 {
+                font-size: 17px;
+                font-weight: 700;
+            }
+
+        .close-x {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--text-sub);
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .modal-body {
+            padding: 22px 24px;
+        }
+
+        /* 작성 폼 */
+        .field {
+            margin-bottom: 18px;
+        }
+
+            .field label {
+                display: block;
+                font-size: 13px;
+                font-weight: 700;
+                color: #555;
+                margin-bottom: 7px;
+            }
+
+            .field input[type=text], .field select, .field textarea {
+                width: 100%;
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                padding: 11px 13px;
+                font-size: 14px;
+                font-family: inherit;
+                color: var(--text);
+                outline: none;
+                background: var(--white);
+                transition: .15s;
+            }
+
+                .field input:focus, .field select:focus, .field textarea:focus {
+                    border-color: var(--blue);
+                    box-shadow: 0 0 0 3px rgba(42,123,228,.1);
+                }
+
+            .field textarea {
+                min-height: 120px;
+                resize: vertical;
+            }
+
+            .field .hint {
+                font-size: 12px;
+                color: var(--text-muted);
+                margin-top: 5px;
+            }
+
+        .name-preview {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--blue-light);
+            color: var(--blue);
+            border-radius: 10px;
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: .02em;
+        }
+
+        .star-input {
+            display: flex;
+            gap: 4px;
+            font-size: 26px;
+            color: #dfe4ea;
+            cursor: pointer;
+        }
+
+            .star-input .s.on {
+                color: var(--star);
+            }
+
+        .photo-drop {
+            border: 1.5px dashed var(--border);
+            border-radius: 12px;
+            padding: 22px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+            cursor: pointer;
+            transition: .15s;
+        }
+
+            .photo-drop:hover {
+                border-color: var(--blue);
+                color: var(--blue);
+            }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 8px;
+        }
+
+        .btn-ghost {
+            padding: 11px 18px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--white);
+            font-size: 14px;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            color: #555;
+        }
+
+        .btn-primary {
+            padding: 11px 22px;
+            border: none;
+            border-radius: 10px;
+            background: var(--blue);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+            .btn-primary:hover {
+                background: var(--blue-dark);
+            }
+
+        /* 상세 모달 */
+        .detail-thumb {
+            height: 220px;
+            background: var(--blue-light);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #9cc2f0;
+            font-size: 40px;
+            margin-bottom: 18px;
+        }
+
+        .detail-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+            .detail-meta .avatar {
+                width: 38px;
+                height: 38px;
+                border-radius: 50%;
+                background: var(--blue-light);
+                color: var(--blue);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: 700;
+            }
+
+        .detail-body {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #333;
+            white-space: pre-wrap;
+        }
+
+        .detail-actions {
+            display: none;
+            justify-content: flex-end;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+            .detail-actions.show {
+                display: flex;
+            }
+
+        .pill {
+            display: inline-block;
+            background: var(--blue-light);
+            color: var(--blue);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        /* 푸터 */
+        .footer {
+            border-top: 1px solid var(--border);
+            background: var(--white);
+            padding: 22px 40px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* 반응형 */
+        @media(max-width:900px) {
+            .grid {
+                grid-template-columns: repeat(2,1fr);
+            }
+        }
+
+        @media(max-width:600px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar, .hero, .wrap, .footer {
+                padding-left: 18px;
+                padding-right: 18px;
+            }
+
+                .hero h1 {
+                    font-size: 24px;
+                }
+        }
+
+        /* 토스트 */
+        #toast {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #222;
+            color: #fff;
+            padding: 13px 22px;
+            border-radius: 10px;
+            font-size: 14px;
+            z-index: 200;
+            opacity: 0;
+            transition: opacity .3s;
+            pointer-events: none;
+        }
+
+            #toast.show {
+                opacity: 1;
+            }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo" ondblclick="location.href='/admin/admin-login.html'">
+                <img src="/images/logo.png" class="logo-image" alt="샘플 안과 로고" onerror="this.outerHTML='<span class=&quot;logo-text&quot;>샘플 안과</span>'">
+            </div>
+            <div class="menu-label">MENU</div>
+            <ul class="menu">
+                <li onclick="location.href='/general/general-apply.html'"><span class="icon">📅</span> 예약 신청</li>
+                <li class="active"><span class="icon">⭐</span> 수술후기</li>
+            </ul>
+        </aside>
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+        <div class="main">
+            <header class="topbar">
+                <button class="menu-toggle" onclick="toggleSidebar()" aria-label="메뉴 열기">☰</button>
+                <div class="topbar-logo"><span>수술후기</span></div>
+            </header>
+
+            <section class="hero">
+                <h1><span class="accent">밝아진 순간</span>을 함께 나눠요</h1>
+                <p>샘플에서 수술받은 분들의 진짜 이야기입니다. 회복 과정과 일상의 변화를 함께 확인하고, 나의 후기도 남겨보세요.</p>
+                <div class="hero-stats">
+                    <div class="st"><div class="num" id="statCount">0</div><div class="lbl">등록된 후기</div></div>
+                    <div class="st"><div class="num" id="statAvg">0.0</div><div class="lbl">평균 평점</div></div>
+                    <div class="st"><div class="num">6</div><div class="lbl">수술 분야</div></div>
+                </div>
+            </section>
+
+            <div class="wrap">
+                <div class="toolbar">
+                    <div class="cats" id="cats">
+                        <button class="cat active" data-cat="전체">전체</button>
+                        <button class="cat" data-cat="라식">라식</button>
+                        <button class="cat" data-cat="라섹">라섹</button>
+                        <button class="cat" data-cat="스마일라식">스마일라식</button>
+                        <button class="cat" data-cat="렌즈삽입술">렌즈삽입술(ICL)</button>
+                        <button class="cat" data-cat="백내장">백내장</button>
+                    </div>
+                    <button class="write-btn" id="writeBtn" onclick="openWrite()">✍ 후기 작성하기</button>
+                </div>
+
+                <div class="grid" id="grid"></div>
+            </div>
+
+            <footer class="footer">© 2026 샘플 안과. 수술후기는 개인의 경험이며 수술 결과는 개인차가 있을 수 있습니다.</footer>
+        </div><!-- /main -->
+    </div><!-- /layout -->
+    <!-- 후기 작성/수정 모달 -->
+    <div class="modal" id="writeModal">
+        <div class="modal-box">
+            <div class="modal-head"><h3 id="writeTitle">수술후기 작성</h3><button class="close-x" onclick="closeModal('writeModal')">✕</button></div>
+            <div class="modal-body">
+                <div class="field">
+                    <label>수술 분야</label>
+                    <select id="fCat">
+                        <option value="">분야를 선택하세요</option>
+                        <option>라식</option>
+                        <option>라섹</option>
+                        <option>스마일라식</option>
+                        <option>렌즈삽입술</option>
+                        <option>백내장</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>평점</label>
+                    <div class="star-input" id="starInput">
+                        <span class="s" data-v="1">★</span><span class="s" data-v="2">★</span><span class="s" data-v="3">★</span>
+                        <span class="s" data-v="4">★</span><span class="s" data-v="5">★</span>
+                    </div>
+                </div>
+                <div class="field">
+                    <label>제목</label>
+                    <input type="text" id="fTitle" placeholder="예: 수술 다음날, 세상이 선명해졌어요" maxlength="40">
+                </div>
+                <div class="field">
+                    <label>후기 내용</label>
+                    <textarea id="fContent" placeholder="수술 전 고민, 수술 당일, 회복 과정과 일상의 변화를 자유롭게 적어주세요."></textarea>
+                </div>
+                <div class="field">
+                    <label>사진 (선택)</label>
+                    <div class="photo-drop" onclick="document.getElementById('fPhoto').click()">📷 사진을 첨부하려면 클릭하세요</div>
+                    <input type="file" id="fPhoto" accept="image/*" style="display:none">
+                    <div class="hint">얼굴이 드러나지 않는 사진을 권장합니다.</div>
+                </div>
+                <div class="field">
+                    <label>표시 이름</label>
+                    <div class="name-preview" id="namePreview">익명</div>
+                    <div class="hint">인증하신 번호의 이름에서 성만 공개됩니다. 직접 입력하거나 바꿀 수 없습니다.</div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn-ghost" onclick="closeModal('writeModal')">취소</button>
+                    <button class="btn-primary" id="submitBtn" onclick="submitReview()">등록하기</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 후기 상세 모달 -->
+    <div class="modal" id="detailModal">
+        <div class="modal-box">
+            <div class="modal-head"><h3 id="dTitle">후기</h3><button class="close-x" onclick="closeModal('detailModal')">✕</button></div>
+            <div class="modal-body">
+                <div class="detail-thumb" id="dThumb">👁</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                    <span class="pill" id="dCat">분야</span>
+                    <span class="stars" id="dStars" style="color:var(--star);font-size:15px;letter-spacing:1px;"></span>
+                </div>
+                <div class="detail-meta">
+                    <div class="avatar" id="dAvatar">김</div>
+                    <div style="font-size:13px;"><b id="dName">이름</b><br><span style="color:var(--text-muted)" id="dSub">분야 · 경과</span></div>
+                </div>
+                <div class="detail-body" id="dBody"></div>
+                <div class="detail-actions" id="dActions">
+                    <button class="btn-primary" onclick="editFromDetail()">내 후기 수정하기</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebarOverlay').classList.toggle('show'); }
+
+        /* ── 상태 ── */
+        let reviews = [];       // 화면에 보이는 공개 후기
+        let myReview = null;    // 내가 쓴 후기 (없으면 null)
+        let auth = null;        // { phone, name } 인증 토큰 정보
+        let serverName = '';    // 서버가 알려준 표시 이름 (성만 노출)
+        let curCat = '전체';
+        let curStars = 0;
+
+        function starStr(n) { return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); }
+        function esc(s) { return (s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+        /* ── 이름 마스킹: 성만 노출 (홍길동 → 홍OO / 김수 → 김O) ── */
+        function maskSurname(raw) {
+            const n = (raw || '').trim();
+            if (!n) return '익명';
+            if (n.length === 1) return n;
+            return n[0] + 'O'.repeat(n.length - 1);
+        }
+
+        /* 표시 이름: 서버 값 우선, 없으면 토큰 이름을 성만 노출 */
+        function displayName() {
+            return serverName || maskSurname(auth && auth.name);
+        }
+
+        /* ── 인증 토큰(문자 인증 통과 시 저장) 해석 ── */
+        function getAuthToken() { return sessionStorage.getItem('reviewAuth') || ''; }
+
+        function decodeToken(token) {
+            try {
+                const p = token.split('.')[1];
+                const json = decodeURIComponent(
+                    atob(p.replace(/-/g, '+').replace(/_/g, '/'))
+                        .split('')
+                        .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+                        .join('')
+                );
+                return JSON.parse(json);
+            } catch (e) { return null; }
+        }
+
+        function loadAuth() {
+            const t = getAuthToken();
+            if (!t) { auth = null; return; }
+            const p = decodeToken(t);
+            auth = p ? { phone: p.phone || '', name: p.name || '' } : null;
+        }
+
+        function authHeaders() {
+            const t = getAuthToken();
+            return t ? { 'Authorization': 'Bearer ' + t } : {};
+        }
+
+        function requireAuth() {
+            if (auth) return true;
+            if (confirm('후기를 작성하려면 본인 확인이 필요합니다. 인증 화면으로 이동할까요?')) {
+                location.href = '/general/review-login.html';
+            }
+            return false;
+        }
+
+        /* ── 공개 후기 목록 (GET /api/reviews) ── */
+        async function loadReviews() {
+            try {
+                const url = curCat === '전체' ? '/api/reviews' : '/api/reviews?category=' + encodeURIComponent(curCat);
+                const res = await fetch(url);
+                const j = await res.json();
+                reviews = (j.data || []).map(r => ({
+                    id: r.ReviewID || r.Id || r.ID,
+                    cat: r.Category, stars: r.Stars, title: r.Title, body: r.Content,
+                    name: r.DisplayName || '익명', period: r.Period || ''
+                }));
+            } catch (e) { reviews = []; }
+            renderStats(); renderGrid();
+        }
+
+        /* ── 내 후기 조회 (GET /api/reviews/mine) — 1인 1후기 판단 ── */
+        async function loadMyReview() {
+            myReview = null;
+            if (!auth) { paintWriteBtn(); return; }
+            try {
+                const res = await fetch('/api/reviews/mine', { headers: authHeaders() });
+                if (res.status === 401) { sessionStorage.removeItem('reviewAuth'); auth = null; paintWriteBtn(); return; }
+                const j = await res.json();
+                serverName = j.displayName || '';
+                const r = j.data;
+                if (r) {
+                    myReview = {
+                        id: r.ReviewID || r.Id || r.ID,
+                        cat: r.Category, stars: r.Stars, title: r.Title, body: r.Content,
+                        name: r.DisplayName || '익명', period: r.Period || ''
+                    };
+                }
+            } catch (e) { myReview = null; }
+            paintWriteBtn();
+        }
+
+        function paintWriteBtn() {
+            const btn = document.getElementById('writeBtn');
+            btn.innerHTML = myReview ? '✏ 내 후기 수정하기' : '✍ 후기 작성하기';
+        }
+
+        function isMine(r) { return myReview && r.id && r.id === myReview.id; }
+
+        function renderStats() {
+            document.getElementById('statCount').innerText = reviews.length;
+            const avg = reviews.length ? (reviews.reduce((a, r) => a + r.stars, 0) / reviews.length) : 0;
+            document.getElementById('statAvg').innerText = avg.toFixed(1);
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById('grid');
+            const list = curCat === '전체' ? reviews : reviews.filter(r => r.cat === curCat);
+            if (!list.length) { grid.innerHTML = '<div class="empty">아직 등록된 후기가 없습니다. 첫 후기를 남겨보세요.</div>'; return; }
+            grid.innerHTML = list.map(r => {
+                const idx = reviews.indexOf(r);
+                const mine = isMine(r);
+                return `<div class="rcard ${mine ? 'mine' : ''}" onclick="openDetail(${idx})">
+                  <div class="thumb">👁<span class="tag">${esc(r.cat)}</span>${mine ? '<span class="mine-tag">내 후기</span>' : ''}</div>
+                  <div class="body">
+                    <div class="stars">${starStr(r.stars)}</div>
+                    <div class="title">${esc(r.title)}</div>
+                    <div class="excerpt">${esc(r.body)}</div>
+                    <div class="meta">
+                      <div class="avatar">${esc(r.name[0] || '익')}</div>
+                      <div class="who"><b>${esc(r.name)}</b> <span>· ${esc(r.cat)} · ${esc(r.period || '')}</span></div>
+                    </div>
+                  </div>
+                </div>`;
+            }).join('');
+        }
+
+        /* 카테고리 필터 */
+        document.getElementById('cats').addEventListener('click', e => {
+            const b = e.target.closest('.cat'); if (!b) return;
+            document.querySelectorAll('.cat').forEach(c => c.classList.remove('active'));
+            b.classList.add('active');
+            curCat = b.dataset.cat;
+            loadReviews();
+        });
+
+        /* 상세 */
+        function openDetail(idx) {
+            const r = reviews[idx];
+            document.getElementById('dTitle').innerText = r.title;
+            document.getElementById('dCat').innerText = r.cat;
+            document.getElementById('dStars').innerText = starStr(r.stars);
+            document.getElementById('dName').innerText = r.name;
+            document.getElementById('dSub').innerText = r.cat + ' · ' + (r.period || '');
+            document.getElementById('dAvatar').innerText = r.name[0] || '익';
+            document.getElementById('dBody').innerText = r.body;
+            document.getElementById('dActions').classList.toggle('show', !!isMine(r));
+            document.getElementById('detailModal').classList.add('open');
+        }
+
+        function editFromDetail() {
+            closeModal('detailModal');
+            openWrite();
+        }
+
+        /* 작성 / 수정 */
+        function openWrite() {
+            if (!requireAuth()) return;
+
+            const editing = !!myReview;
+            document.getElementById('writeTitle').innerText = editing ? '내 후기 수정' : '수술후기 작성';
+            document.getElementById('submitBtn').innerText = editing ? '수정하기' : '등록하기';
+
+            document.getElementById('fCat').value = editing ? myReview.cat : '';
+            document.getElementById('fTitle').value = editing ? myReview.title : '';
+            document.getElementById('fContent').value = editing ? myReview.body : '';
+            curStars = editing ? myReview.stars : 0;
+            paintStars();
+
+            document.getElementById('namePreview').innerText = displayName();
+
+            document.getElementById('writeModal').classList.add('open');
+        }
+
+        function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+        /* 별점 입력 */
+        document.getElementById('starInput').addEventListener('click', e => {
+            const s = e.target.closest('.s'); if (!s) return;
+            curStars = parseInt(s.dataset.v); paintStars();
+        });
+        function paintStars() {
+            document.querySelectorAll('#starInput .s').forEach(s => {
+                s.classList.toggle('on', parseInt(s.dataset.v) <= curStars);
+            });
+        }
+
+        async function submitReview() {
+            if (!requireAuth()) return;
+
+            const cat = document.getElementById('fCat').value;
+            const title = document.getElementById('fTitle').value.trim();
+            const content = document.getElementById('fContent').value.trim();
+
+            if (!cat) { toast('수술 분야를 선택하세요.'); return; }
+            if (!curStars) { toast('평점을 선택하세요.'); return; }
+            if (!title) { toast('제목을 입력하세요.'); return; }
+            if (!content) { toast('후기 내용을 입력하세요.'); return; }
+
+            // 표시 이름은 서버가 인증된 번호의 이름으로 결정합니다 (성만 노출)
+            const editing = !!myReview;
+            const payload = { category: cat, stars: curStars, title, content };
+
+            try {
+                const res = await fetch(editing ? '/api/reviews/mine' : '/api/reviews', {
+                    method: editing ? 'PUT' : 'POST',
+                    headers: { 'Content-Type': 'application/json', ...authHeaders() },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.status === 401) { toast('인증이 만료되었습니다. 다시 인증해주세요.'); sessionStorage.removeItem('reviewAuth'); return; }
+                if (res.status === 409) { toast('이미 등록한 후기가 있습니다. 기존 후기를 수정해주세요.'); await loadMyReview(); return; }
+
+                const j = await res.json();
+                if (!j.success) { toast(j.message || (editing ? '수정 실패' : '등록 실패')); return; }
+            } catch (e) { toast('서버 연결에 실패했습니다.'); return; }
+
+            closeModal('writeModal');
+            toast(editing ? '후기가 수정되었습니다.' : '후기가 등록되었습니다.');
+            await loadMyReview();
+            await loadReviews();
+        }
+
+        function toast(msg) {
+            const t = document.getElementById('toast'); t.innerText = msg; t.classList.add('show');
+            clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2600);
+        }
+
+        /* 초기 렌더 */
+        (async function init() {
+            loadAuth();
+            await loadMyReview();
+            await loadReviews();
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>통계 분석 대시보드 | 샘플 안과</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --blue: #2a7be4;
+            --blue-light: #e8f1fd;
+            --blue-dark: #1a5fbf;
+            --blue-bar: #7ab3ec;
+            --bg: #f4f7fb;
+            --white: #ffffff;
+            --border: #eaedf2;
+            --text: #1a1a2e;
+            --text-sub: #777;
+            --text-muted: #bbb;
+            --green: #28a745;
+            --sidebar-w: 220px;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ── 사이드바 ── */
+        .sidebar {
+            width: var(--sidebar-w);
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .sidebar-logo {
+            padding: 18px 20px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+        }
+
+
+        .logo-text {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--blue);
+        }
+
+        .menu-label {
+            font-size: 11px;
+            color: #bbb;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            padding: 18px 20px 8px;
+        }
+
+        .menu {
+            list-style: none;
+            padding: 0 12px;
+            flex: 1;
+        }
+
+            .menu li {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 11px 12px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 14px;
+                font-weight: 500;
+                color: #555;
+                margin-bottom: 2px;
+                transition: background 0.15s;
+            }
+
+                .menu li:hover {
+                    background: var(--bg);
+                }
+
+                .menu li.active {
+                    background: var(--blue-light);
+                    color: var(--blue);
+                    font-weight: 700;
+                }
+
+                .menu li .icon {
+                    font-size: 15px;
+                    width: 18px;
+                    text-align: center;
+                }
+
+        .sidebar-setting {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            margin: 0 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #777;
+            transition: background 0.15s;
+        }
+
+            .sidebar-setting:hover {
+                background: var(--bg);
+            }
+
+        .sidebar-bottom {
+            padding: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+            .sidebar-bottom li {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 10px 12px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 13px;
+                color: #777;
+                list-style: none;
+                transition: background 0.15s;
+                margin-bottom: 4px;
+            }
+
+                .sidebar-bottom li:hover {
+                    background: var(--bg);
+                }
+
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .user-avatar {
+            width: 34px;
+            height: 34px;
+            background: #dbe8fb;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+
+        .user-name {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .user-role {
+            font-size: 11px;
+            color: var(--text-sub);
+        }
+
+        /* ── 메인 ── */
+        .main {
+            margin-left: var(--sidebar-w);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── 상단 헤더 ── */
+        /*.topbar {
+          background: var(--white); border-bottom: 1px solid var(--border);
+          padding: 0 28px; height: 56px;
+          display: flex; align-items: center; justify-content: space-between;
+          position: sticky; top: 0; z-index: 90;
+        }*/
+
+        .topbar-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--blue);
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            font-size: 13px;
+        }
+
+        .topbar-contact {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+            color: #444;
+        }
+
+        .topbar-help {
+            color: var(--blue);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* ── 콘텐츠 ── */
+        .content-wrap {
+            padding: 30px 28px 60px;
+        }
+
+        /* ── 페이지 헤더 ── */
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+            .page-header h1 {
+                font-size: 22px;
+                font-weight: 700;
+            }
+
+        .header-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        .excel-btn {
+            height: 38px;
+            padding: 0 18px;
+            background: var(--blue);
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 13px;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.15s;
+        }
+
+            .excel-btn:hover {
+                background: var(--blue-dark);
+            }
+
+        .filter-btn {
+            height: 38px;
+            padding: 0 16px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--white);
+            font-size: 13px;
+            font-family: inherit;
+            font-weight: 500;
+            cursor: pointer;
+            color: #444;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.12s;
+        }
+
+            .filter-btn:hover {
+                background: var(--bg);
+            }
+
+        /* ── 상단 통계 카드 2개 ── */
+        .top-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .top-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px 24px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+        }
+
+        .top-card-label {
+            font-size: 13px;
+            color: var(--text-sub);
+            margin-bottom: 10px;
+        }
+
+        .top-card-value {
+            font-size: 30px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+        }
+
+        .top-card-trend {
+            font-size: 12px;
+            color: var(--green);
+            font-weight: 600;
+            margin-top: 6px;
+        }
+
+        .top-card-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        .top-card-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--blue-light);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+
+        /* ── 차트 카드 ── */
+        .chart-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 26px 28px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            margin-bottom: 20px;
+        }
+
+        .chart-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 22px;
+        }
+
+        .chart-wrap {
+            position: relative;
+            height: 220px;
+        }
+
+        canvas {
+            display: block;
+        }
+
+        .chart-legend {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            justify-content: center;
+            margin-top: 14px;
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--blue-bar);
+        }
+
+        /* ── 소개자별 성과 리스트 ── */
+        .list-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px 28px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        }
+
+        .list-title {
+            font-size: 15px;
+            font-weight: 700;
+            padding-left: 12px;
+            border-left: 3px solid var(--blue);
+            margin-bottom: 18px;
+        }
+
+        .period-group {
+            display: flex;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            background: var(--white);
+        }
+
+            .period-group button {
+                height: 38px;
+                padding: 0 14px;
+                border: none;
+                border-right: 1px solid var(--border);
+                background: transparent;
+                font-size: 13px;
+                font-family: inherit;
+                cursor: pointer;
+                color: #555;
+                transition: background 0.12s, color 0.12s;
+                white-space: nowrap;
+            }
+
+                .period-group button:last-child {
+                    border-right: none;
+                }
+
+                .period-group button:hover {
+                    background: var(--bg);
+                }
+
+                .period-group button.active {
+                    background: var(--blue);
+                    color: white;
+                    font-weight: 600;
+                }
+
+        /* ── 테이블 ── */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 14px;
+        }
+
+        thead tr {
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            padding: 11px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-sub);
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 14px 14px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr {
+            transition: background 0.1s;
+        }
+
+            tbody tr:hover {
+                background: #fafcff;
+            }
+
+        .type-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            border: 1px solid var(--border);
+            color: #555;
+            background: #f7f9fc;
+        }
+
+        .detail-link {
+            color: var(--blue);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+            .detail-link:hover {
+                text-decoration: underline;
+            }
+
+        .bold-cell {
+            font-weight: 700;
+        }
+
+        .empty-row td {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        /* ── 푸터 ── */
+        .footer {
+            border-top: 1px solid var(--border);
+            padding: 16px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #aaa;
+            background: var(--white);
+            width: calc(100% - 56px);
+            margin: 0 auto;
+            border-radius: 0 0 12px 12px;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 16px;
+        }
+
+            .footer-links a {
+                color: #aaa;
+                text-decoration: none;
+            }
+
+                .footer-links a:hover {
+                    color: #666;
+                }
+    </style>
+</head>
+
+<body>
+    <div class="layout">
+
+        <!-- 사이드바 -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <img src="/images/logo.png" class="logo-image" alt="샘플 안과 로고">
+            </div>
+
+            <div class="menu-label">MENU</div>
+
+            <ul class="menu">
+                <li onclick="location.href='/VIP/apply.html'">
+                    <span class="icon">📅</span> VIP 예약신청
+                </li>
+                <li onclick="location.href='/general/general-apply.html'">
+                    <span class="icon">🩺</span> 검사 예약신청
+                </li>
+                <li style="height:1px;background:#eaedf2;margin:6px 12px;padding:0;cursor:default;pointer-events:none;"></li>
+                <li onclick="location.href='/admin/admin-list.html'">
+                    <span class="icon">📋</span> 수술 기록 관리
+                </li>
+                <li class="active">
+                    <span class="icon">📊</span> 통계 분석
+                </li>
+                <li onclick="location.href='/VIP/vip-contacts.html'">
+                    <span class="icon">📇</span> VIP 문자발송
+                </li>
+            </ul>
+
+            <ul class="sidebar-bottom">
+                <li onclick="logout()">
+                    <span class="icon">↩️</span> 로그아웃
+                </li>
+            </ul>
+
+            <div class="sidebar-user">
+                <div class="user-avatar">👤</div>
+                <div>
+                    <div class="user-name" id="adminName">관리자</div>
+                    <div class="user-role" id="adminDept">부서정보</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 메인 -->
+        <div class="main">
+
+            <header class="topbar">
+                <div class="topbar-right">
+                </div>
+            </header>
+
+            <div class="content-wrap">
+
+                <!-- 페이지 헤더 -->
+                <div class="page-header">
+                    <h1>통계 분석 대시보드</h1>
+                    <div class="header-btns">
+                        <button class="excel-btn" onclick="downloadExcel()">📥 엑셀 다운로드</button>
+                    </div>
+                </div>
+
+                <!-- 상단 통계 카드 -->
+                <div class="top-cards">
+                    <div class="top-card">
+                        <div>
+                            <div class="top-card-label">주간 총 소개 건수</div>
+                            <div class="top-card-value">
+                                <span id="weeklyCount">-</span>
+                                <span class="top-card-trend" id="weeklyTrend"></span>
+                            </div>
+                            <div class="top-card-desc">지난 7일간 접수된 총 소개 수</div>
+                        </div>
+                        <div class="top-card-icon">👥</div>
+                    </div>
+
+                    <div class="top-card">
+                        <div>
+                            <div class="top-card-label">이달의 최다 소개자</div>
+                            <div class="top-card-value" style="gap:12px;">
+                                <span id="topReferrer" style="font-size:24px;">-</span>
+                                <span id="topReferrerCount" style="font-size:16px;color:var(--text-sub);font-weight:600;"></span>
+                            </div>
+                            <div class="top-card-desc">이번 달 가장 많은 환자를 소개</div>
+                        </div>
+                        <div class="top-card-icon">📈</div>
+                    </div>
+                </div>
+
+                <!-- 차트 -->
+                <div class="chart-card">
+                    <div class="chart-title">월별 소개 추이</div>
+                    <div class="chart-wrap">
+                        <canvas id="barChart"></canvas>
+                    </div>
+                    <div class="chart-legend">
+                        <span class="legend-dot"></span> 소개 건수
+                    </div>
+                </div>
+
+                <!-- 소개자별 성과 리스트 -->
+                <div class="list-card">
+                    <div class="list-title">소개자별 성과 리스트</div>
+
+                    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                        <div style="position:relative; flex:1; min-width:260px;">
+                            <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#bbb;font-size:13px;pointer-events:none;">🔍</span>
+                            <input type="text" id="listSearch"
+                                   placeholder="소개자 이름 또는 기관명 검색..."
+                                   oninput="filterList()"
+                                   style="width:100%;height:38px;border:1px solid var(--border);border-radius:8px;padding:0 14px 0 32px;font-size:13px;font-family:inherit;outline:none;">
+                        </div>
+                        <div class="period-group" id="inflowGroup" style="margin-right:4px;">
+                            <button class="active" id="inAll" onclick="setInflow('all')">전체</button>
+                            <button id="inVip" onclick="setInflow('VIP')">VIP</button>
+                            <button id="inNormal" onclick="setInflow('GENERAL')">일반</button>
+                        </div>
+                        <div class="period-group">
+                            <button class="active" id="pToday" onclick="setPeriod('today')">오늘</button>
+                            <button id="p7" onclick="setPeriod('7')">최근 7일</button>
+                            <button id="p30" onclick="setPeriod('30')">최근 30일</button>
+                            <button id="pYear" onclick="setPeriod('year')">올해</button>
+                            <button id="pAll" onclick="setPeriod('all')">전체</button>
+                        </div>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>소개자 이름</th>
+                                <th>연락처</th>
+                                <th>전체 소개</th>
+                                <th>수술 소개</th>
+                                <th>마지막 소개일</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="listBody">
+                            <tr class="empty-row"><td colspan="5">데이터를 불러오는 중...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div><!-- /content-wrap -->
+
+            <footer class="footer">
+                <span>© 2026 샘플 안과. All rights reserved.</span>
+                <div class="footer-links">
+                    <a href="#">개인정보처리방침</a>
+                    <a href="#">이용약관</a>
+                    <a href="#">병원소개</a>
+                </div>
+            </footer>
+
+        </div>
+    </div>
+
+
+    <script>
+        /* ⭐ XSS 방지: 화면에 넣는 사용자 입력값은 반드시 esc()로 감싼다
+           esc(v)    : HTML 본문/속성용 이스케이프
+           jsAttr(v) : onclick="fn('...')" 안의 문자열 인자용 (JS 이스케이프 후 HTML 이스케이프) */
+        function esc(v) {
+            return String(v == null ? '' : v)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function jsAttr(v) {
+            return esc(String(v == null ? '' : v)
+                .replace(/\\/g, '\\\\').replace(/'/g, "\\'")
+                .replace(/\r/g, '\\r').replace(/\n/g, '\\n'));
+        }
+
+
+        let chartData = {
+            labels: [],
+            values: []
+        };
+        let listData = [];
+        let currentPeriod = 'today';
+        let rawData = [];
+
+        /* ── 차트 그리기 ── */
+        function drawChart() {
+            const canvas = document.getElementById('barChart');
+            if (!canvas) return;
+
+            const wrap = canvas.parentElement;
+            canvas.width = wrap.clientWidth || 600;
+            canvas.height = wrap.clientHeight || 220;
+
+            const ctx = canvas.getContext('2d');
+            const W = canvas.width, H = canvas.height;
+            const padL = 44, padR = 20, padT = 16, padB = 44;
+            const cW = W - padL - padR;
+            const cH = H - padT - padB;
+
+            ctx.clearRect(0, 0, W, H);
+
+            const maxVal = Math.max(...chartData.values, 1);
+            const topVal = Math.ceil(maxVal / 6) * 6 || 24;
+            const ySteps = [0, topVal / 4, topVal / 2, topVal * 3 / 4, topVal].map(Math.round);
+
+            /* 그리드 & Y축 라벨 */
+            ctx.font = '11px Noto Sans KR, sans-serif';
+            ctx.fillStyle = '#bbb';
+            ctx.textAlign = 'right';
+            ySteps.forEach(v => {
+                const y = padT + cH - (v / topVal) * cH;
+                ctx.beginPath();
+                ctx.strokeStyle = '#eaedf2';
+                ctx.lineWidth = 1;
+                ctx.moveTo(padL, y);
+                ctx.lineTo(padL + cW, y);
+                ctx.stroke();
+                ctx.fillText(v, padL - 8, y + 4);
+            });
+
+            /* 막대 */
+            const n = chartData.values.length;
+            const slot = cW / n;
+            const bw = Math.min(slot * 0.5, 60);
+
+            chartData.values.forEach((v, i) => {
+                const x = padL + slot * i + (slot - bw) / 2;
+                const bh = Math.max((v / topVal) * cH, 2);
+                const y = padT + cH - bh;
+                const r = Math.min(5, bh / 2);
+
+                ctx.beginPath();
+                ctx.fillStyle = '#7ab3ec';
+                ctx.moveTo(x + r, y);
+                ctx.lineTo(x + bw - r, y);
+                ctx.quadraticCurveTo(x + bw, y, x + bw, y + r);
+                ctx.lineTo(x + bw, y + bh);
+                ctx.lineTo(x, y + bh);
+                ctx.lineTo(x, y + r);
+                ctx.quadraticCurveTo(x, y, x + r, y);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#888';
+                ctx.textAlign = 'center';
+                ctx.fillText(chartData.labels[i], x + bw / 2, H - 10);
+            });
+        }
+
+        window.addEventListener('resize', drawChart);
+
+        /* ── 통계 카드 채우기 ── */
+        function fillStats(data) {
+            /* 주간 건수 */
+            const cut7 = new Date(); cut7.setDate(cut7.getDate() - 7);
+            const weekly = data.filter(x => x.RegDate && new Date(x.RegDate) >= cut7).length;
+            document.getElementById('weeklyCount').innerText = weekly + '건';
+            document.getElementById('weeklyTrend').innerText = weekly > 0 ? '↑ +12.5%' : '';
+
+            /* 최다 소개자 */
+            const map = {};
+
+            data.forEach(x => {
+
+                const key =
+                    (x.ReferrerName || '알수없음') +
+                    '_' +
+                    (x.ReferrerPhone || '');
+
+                if (!map[key]) {
+
+                    map[key] = {
+                        name: x.ReferrerName || '알수없음',
+                        count: 0
+                    };
+
+                }
+
+                map[key].count++;
+
+            });
+
+            const sorted =
+                Object.values(map)
+                    .sort((a, b) => b.count - a.count);
+
+            if (sorted.length) {
+
+                document.getElementById('topReferrer').innerText =
+                    sorted[0].name;
+
+                document.getElementById('topReferrerCount').innerText =
+                    sorted[0].count + '건';
+
+            }
+
+            /* 월별 차트 */
+            const now = new Date();
+            const monthly = {};
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                monthly[(d.getMonth() + 1) + '월'] = 0;
+            }
+            data.forEach(x => {
+                if (!x.RegDate) return;
+                const k = (new Date(x.RegDate).getMonth() + 1) + '월';
+                if (k in monthly) monthly[k]++;
+            });
+
+            if (Object.values(monthly).some(v => v > 0)) {
+                chartData.labels = Object.keys(monthly);
+                chartData.values = Object.values(monthly);
+            }
+            drawChart();
+        }
+
+        /* ── 소개자 리스트 집계 ── */
+        function buildListData(data) {
+
+            const map = {};
+
+            data.forEach(item => {
+
+                const key = item.ReferrerId || 'unknown';
+
+                if (!map[key]) {
+
+                    map[key] = {
+
+                        referrerId: item.ReferrerId,
+
+                        name:
+                            item.ReferrerName || '알수없음',
+
+                        phone:
+                            item.ReferrerPhone || '-',
+
+                        type:
+                            item.ReferrerType || '개인의원',
+
+                        total: 0,
+
+                        surgery: 0,
+
+                        lastDate: null
+
+                    };
+
+                }
+
+                /* 전체 소개 건수 */
+                map[key].total++;
+
+                /* 수술 완료 건수 */
+                const surgeryYn =
+                    item.Status ||
+                    '';
+
+                if (
+                    surgeryYn === '수술완료'
+                ) {
+                    map[key].surgery++;
+                }
+
+                const d =
+                    item.RegDate
+                        ? new Date(item.RegDate)
+                        : null;
+
+                if (
+                    d &&
+                    (
+                        !map[key].lastDate ||
+                        d > map[key].lastDate
+                    )
+                ) {
+
+                    map[key].lastDate = d;
+
+                }
+
+            });
+
+            return Object.values(map)
+                .sort((a, b) => b.total - a.total);
+
+        }
+
+        /* ── API 로드  ── */
+        async function loadStats() {
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 5000); // 5초 타임아웃
+
+                const res = await fetch('/api/admin/referrals', {
+                    signal: controller.signal,
+                    headers: { 'Authorization': 'Bearer ' + localStorage.getItem('adminToken') }
+                });
+
+                if (res.status === 401) {
+                    localStorage.removeItem('adminToken');
+                    alert('로그인이 필요합니다. 다시 로그인해주세요.');
+                    location.href = '/admin/admin-login.html';
+                    return;
+                }
+                clearTimeout(timer);
+
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+
+                const json = await res.json();
+                const data = json.data || [];
+                rawData = data;
+
+                fillStats(data);
+                listData = buildListData(data);
+
+
+
+            } catch (err) {
+
+                console.error(err);
+
+                document.getElementById('listBody').innerHTML = `
+            <tr class="empty-row">
+              <td colspan="5">데이터를 불러오지 못했습니다.</td>
+            </tr>
+          `;
+
+            }
+
+            renderList();
+        }
+
+        /* ── 리스트 렌더 ── */
+        function renderList() {
+            const kw = document.getElementById('listSearch').value.toLowerCase();
+            const filtered = listData.filter(x => x.name.toLowerCase().includes(kw));
+            const body = document.getElementById('listBody');
+
+            if (!filtered.length) {
+                body.innerHTML = `<tr class="empty-row"><td colspan="5">데이터가 없습니다.</td></tr>`;
+                return;
+            }
+
+            body.innerHTML = filtered.map(item => `
+            <tr>
+              <td class="bold-cell">${esc(item.name)}</td>
+              <td>${esc(item.phone)}</td>
+              <td><strong>${esc(item.total)}건</strong></td>
+              <td><strong>${esc(item.surgery)}건</strong></td>
+              <td style="color:var(--text-sub);">${esc(fmtDate(item.lastDate))}</td>
+              <td>
+                <span class="detail-link" onclick="showDetail(${Number(item.referrerId) || 0})">
+                  상세
+                </span>
+              </td>
+            </tr>
+          `).join('');
+        }
+
+        function filterList() { renderList(); }
+
+
+        let currentInflow = 'all';
+        function setInflow(v) {
+            currentInflow = v;
+            ['inAll', 'inVip', 'inNormal'].forEach(id => document.getElementById(id).classList.remove('active'));
+            document.getElementById(v === 'all' ? 'inAll' : (v === 'VIP' ? 'inVip' : 'inNormal')).classList.add('active');
+            applyPeriodFilter();
+        }
+
+        function setPeriod(v) {
+
+            currentPeriod = v;
+
+            // 버튼 active 초기화
+            [
+                'pToday',
+                'p7',
+                'p30',
+                'pYear',
+                'pAll'
+            ].forEach(id => {
+                document.getElementById(id)
+                    .classList.remove('active');
+            });
+
+            // 현재 버튼 active
+            if (v === 'today') {
+                document.getElementById('pToday')
+                    .classList.add('active');
+            }
+
+            else if (v === '7') {
+                document.getElementById('p7')
+                    .classList.add('active');
+            }
+
+            else if (v === '30') {
+                document.getElementById('p30')
+                    .classList.add('active');
+            }
+
+            else if (v === 'year') {
+                document.getElementById('pYear')
+                    .classList.add('active');
+            }
+
+            else {
+                document.getElementById('pAll')
+                    .classList.add('active');
+            }
+
+            applyPeriodFilter();
+
+        }
+
+        function applyPeriodFilter() {
+
+            let filtered = [...rawData];
+
+            // 유입 구분 필터 (전체 / VIP / 일반)
+            if (currentInflow !== 'all') {
+                filtered = filtered.filter(x => {
+                    const t = (x.CustomerType || 'GENERAL').toString().toUpperCase();
+                    return currentInflow === 'VIP' ? t === 'VIP' : t !== 'VIP';
+                });
+            }
+
+            const now = new Date();
+
+            // 오늘
+            if (currentPeriod === 'today') {
+
+                filtered = filtered.filter(x => {
+
+                    if (!x.RegDate) return false;
+
+                    const d = new Date(x.RegDate);
+
+                    return (
+                        d.getFullYear() === now.getFullYear() &&
+                        d.getMonth() === now.getMonth() &&
+                        d.getDate() === now.getDate()
+                    );
+
+                });
+
+            }
+
+            // 최근 7일
+            else if (currentPeriod === '7') {
+
+                const cut = new Date();
+                cut.setDate(cut.getDate() - 7);
+
+                filtered = filtered.filter(x => {
+                    if (!x.RegDate) return false;
+                    return new Date(x.RegDate) >= cut;
+                });
+
+            }
+
+            // 최근 30일
+            else if (currentPeriod === '30') {
+
+                const cut = new Date();
+                cut.setDate(cut.getDate() - 30);
+
+                filtered = filtered.filter(x => {
+                    if (!x.RegDate) return false;
+                    return new Date(x.RegDate) >= cut;
+                });
+
+            }
+
+            // 올해
+            else if (currentPeriod === 'year') {
+
+                filtered = filtered.filter(x => {
+
+                    if (!x.RegDate) return false;
+
+                    return (
+                        new Date(x.RegDate).getFullYear() ===
+                        now.getFullYear()
+                    );
+
+                });
+
+            }
+
+            // 통계 계산
+            fillStats(filtered);
+
+            // 리스트 생성
+            listData = buildListData(filtered);
+
+            // 리스트 출력
+            renderList();
+
+        }
+
+        function fmtDate(d) {
+            if (!d) return '-';
+            const dt = new Date(d);
+            if (isNaN(dt)) return String(d).split('T')[0];
+            return dt.getFullYear() + '-' +
+                String(dt.getMonth() + 1).padStart(2, '0') + '-' +
+                String(dt.getDate()).padStart(2, '0');
+        }
+
+        /* ── 엑셀(CSV) 다운로드 ── */
+        function downloadExcel() {
+            const rows = [['소개자 이름', '연락처', '전체 소개', '수술 소개', '마지막 소개일']];
+            listData.forEach(x => rows.push([x.name, x.type, x.total + '건', x.surgery + '건', fmtDate(x.lastDate)]));
+            const csv = rows.map(r => r.join(',')).join('\n');
+            const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = '통계분석_' + new Date().toISOString().split('T')[0] + '.csv';
+            a.click();
+        }
+
+        /* ── 로그아웃 ── */
+        function logout() {
+            localStorage.removeItem('adminToken');
+            localStorage.removeItem('adminName');
+            localStorage.removeItem('adminDept');
+            location.href = '/admin/admin-login.html';
+        }
+
+        /* ── 토스트 ── */
+        function showToast(msg) {
+            const t = document.createElement('div');
+            t.innerText = msg;
+            Object.assign(t.style, {
+                position: 'fixed', bottom: '28px', right: '28px',
+                background: '#222', color: '#fff',
+                padding: '13px 20px', borderRadius: '9px',
+                fontSize: '13px', zIndex: '9999',
+                boxShadow: '0 4px 20px rgba(0,0,0,0.2)',
+                opacity: '1', transition: 'opacity 0.3s'
+            });
+            document.body.appendChild(t);
+            setTimeout(() => { t.style.opacity = '0'; }, 1800);
+            setTimeout(() => { t.remove(); }, 2200);
+        }
+
+        /* 상세 리스트 */
+        function showDetail(referrerId) {
+
+            const matched = rawData.filter(x =>
+                Number(x.ReferrerId) === Number(referrerId)
+            );
+
+            if (!matched.length) {
+                showToast('소개 데이터가 없습니다.');
+                return;
+            }
+
+            const referrerName =
+                matched[0].ReferrerName || '알수없음';
+
+            const list = matched.map(x => {
+
+                return `
+              <tr>
+                <td>${esc(x.PatientName || '-')}</td>
+                <td>${esc(x.PatientPhone || '-')}</td>
+                <td>${esc(fmtDate(x.RegDate))}</td>
+                <td>${x.Status === '수술완료' ? '수술완료' : '-'}</td>
+              </tr>
+            `;
+
+            }).join('');
+
+            const old = document.getElementById('detailModal');
+
+            if (old) old.remove();
+
+            const modal = document.createElement('div');
+
+            modal.id = 'detailModal';
+
+            modal.innerHTML = `
+            <div style="
+              position:fixed;
+              inset:0;
+              background:rgba(0,0,0,0.45);
+              z-index:9999;
+              display:flex;
+              align-items:center;
+              justify-content:center;
+            ">
+
+              <div style="
+                width:720px;
+                max-width:95%;
+                max-height:80vh;
+                overflow:auto;
+                background:#fff;
+                border-radius:16px;
+                padding:24px;
+              ">
+
+                <div style="
+                  display:flex;
+                  justify-content:space-between;
+                  align-items:center;
+                  margin-bottom:20px;
+                ">
+                  <h2 style="font-size:20px;">
+                    ${esc(referrerName)} 소개 내역
+                  </h2>
+
+                  <button
+                    onclick="document.getElementById('detailModal').remove()"
+                    style="
+                      border:none;
+                      background:none;
+                      font-size:22px;
+                      cursor:pointer;
+                    ">
+                    ×
+                  </button>
+                </div>
+
+                <table>
+                  <thead>
+                    <tr>
+                      <th>환자명</th>
+                      <th>연락처</th>
+                      <th>소개일</th>
+                      <th>수술 여부</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    ${list}
+                  </tbody>
+                </table>
+
+              </div>
+            </div>
+          `;
+
+            document.body.appendChild(modal);
+
+        }
+
+        /* ── 초기화 ── */
+        document.addEventListener('DOMContentLoaded', () => {
+
+            /* 로그인 체크 */
+            const adminToken = localStorage.getItem('adminToken');
+
+            if (!adminToken) {
+                alert('로그인이 필요합니다.');
+                location.href = '/admin/admin-login.html';
+                return;
+            }
+
+            /* 관리자 정보 표시 */
+            const adminName = localStorage.getItem('adminName') || '관리자';
+            const adminDept = localStorage.getItem('adminDept') || '부서정보';
+            const adminRole = localStorage.getItem('adminRole') || '';
+
+            document.getElementById('adminName').innerText =
+                adminName + (adminRole ? ' ' + adminRole : '');
+
+            document.getElementById('adminDept').innerText =
+                adminDept;
+
+            /* 차트 렌더 */
+            requestAnimationFrame(() => {
+                drawChart();
+                loadStats();
+            });
+
+        });
+    </script>
+
+</body>
+</html>

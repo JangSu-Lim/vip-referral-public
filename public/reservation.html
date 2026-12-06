@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>수술 및 검사 당일 예약 | 샘플 안과</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --blue: #2a7be4;
+            --blue-light: #e8f1fd;
+            --blue-dark: #1a5fbf;
+            --bg: #f5f7fb;
+            --white: #ffffff;
+            --border: #e2e6ed;
+            --text: #1a1a2e;
+            --text-sub: #777;
+            --text-muted: #aaa;
+            --radius: 10px;
+            --red: #e84040;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* ── 상단 헤더 ── */
+        .topbar {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            padding: 0 40px;
+            height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-text {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--blue);
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .topbar-contact {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #444;
+            font-weight: 500;
+        }
+
+        .topbar-help {
+            color: var(--blue);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* ── 페이지 래퍼 ── */
+        .page-wrap {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 48px 20px 60px;
+        }
+
+        /* ── 페이지 타이틀 ── */
+        .page-title-area {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+
+            .page-title-area h1 {
+                font-size: 26px;
+                font-weight: 700;
+                margin-bottom: 12px;
+                letter-spacing: -0.02em;
+            }
+
+            .page-title-area p {
+                font-size: 13px;
+                color: var(--text-sub);
+                line-height: 1.8;
+            }
+
+        /* ── 공통 카드 ── */
+        .card {
+            background: var(--white);
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            padding: 28px 32px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        }
+
+        /* ── 예약 신청서 배너 ── */
+        .banner-card {
+            background: var(--white);
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            padding: 20px 28px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        }
+
+        .banner-icon {
+            width: 38px;
+            height: 38px;
+            background: var(--blue-light);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .banner-text h3 {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .banner-text p {
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        /* ── 섹션 헤더 ── */
+        .section-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 22px;
+            padding-left: 12px;
+            border-left: 3px solid var(--blue);
+        }
+
+            .section-header h2 {
+                font-size: 16px;
+                font-weight: 700;
+                margin-bottom: 3px;
+            }
+
+            .section-header p {
+                font-size: 12px;
+                color: var(--text-sub);
+            }
+
+        /* ── 폼 그리드 ── */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px 20px;
+        }
+
+        .form-col-full {
+            grid-column: 1 / -1;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #555;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+            label .required {
+                color: var(--red);
+                font-size: 13px;
+                font-weight: 700;
+            }
+
+        /* ── 입력 필드 래퍼 ── */
+        .input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+            .input-wrap .input-icon {
+                position: absolute;
+                left: 10px;
+                color: #bbb;
+                font-size: 14px;
+                pointer-events: none;
+            }
+
+            .input-wrap input,
+            .input-wrap select {
+                padding-left: 36px;
+                padding-right: 110px !important;
+            }
+
+        .sync-btn {
+            min-width: 64px;
+        }
+
+        .input-wrap .sync-btn {
+            position: absolute;
+            right: 10px;
+            height: 24px;
+            padding: 0 8px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            background: var(--bg);
+            font-size: 11px;
+            font-family: inherit;
+            color: var(--blue);
+            cursor: pointer;
+            white-space: nowrap;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+
+            .input-wrap .sync-btn:hover {
+                background: var(--blue-light);
+            }
+
+        input[type="text"],
+        input[type="date"],
+        input[type="tel"],
+        select,
+        textarea {
+            width: 100%;
+            height: 44px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 0 14px;
+            font-size: 13px;
+            font-family: inherit;
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+            background: var(--white);
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .input-wrap input,
+        .input-wrap select {
+            padding-right: 92px !important;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(42, 123, 228, 0.1);
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23aaa' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 32px;
+        }
+
+        textarea {
+            height: auto;
+            padding: 12px 14px;
+            resize: none;
+        }
+
+        input[type="date"] {
+            padding-left: 32px;
+        }
+
+        /* ── 라디오 그룹 ── */
+        .radio-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 20px;
+            padding-top: 4px;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #444;
+        }
+
+            .radio-item input[type="radio"] {
+                width: 17px;
+                height: 17px;
+                margin: 0;
+                padding: 0;
+                accent-color: var(--blue);
+                cursor: pointer;
+                flex-shrink: 0;
+            }
+
+        .radio-col {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* ── 수술방법 ── */
+        .surgery-select-wrap {
+            position: relative;
+        }
+
+        /* ── 개인정보 동의 ── */
+        .agree-card {
+            background: var(--white);
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            padding: 28px 32px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        }
+
+        .agree-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .agree-checkbox {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--blue);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .agree-header-text {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+            .agree-header-text .required-text {
+                color: var(--red);
+                font-size: 13px;
+                font-weight: 700;
+                margin-left: 4px;
+            }
+
+        .agree-body {
+            background: #f9fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px 18px;
+            font-size: 12px;
+            color: #555;
+            line-height: 1.8;
+            max-height: 280px;
+            overflow-y: auto;
+        }
+
+            .agree-body p {
+                margin-bottom: 10px;
+            }
+
+                .agree-body p:last-child {
+                    margin-bottom: 0;
+                }
+
+            .agree-body strong {
+                color: #333;
+            }
+
+        /* ── 버튼 영역 ── */
+        .btn-area {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .btn-submit {
+            flex: 1;
+            height: 54px;
+            background: var(--blue);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.15s, transform 0.1s;
+            letter-spacing: -0.01em;
+        }
+
+            .btn-submit:hover {
+                background: var(--blue-dark);
+            }
+
+            .btn-submit:active {
+                transform: scale(0.99);
+            }
+
+        .btn-cancel {
+            height: 54px;
+            padding: 0 28px;
+            background: var(--white);
+            color: #555;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+            .btn-cancel:hover {
+                background: var(--bg);
+            }
+
+        .btn-notice {
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        /* ── 하단 안내 ── */
+        .notice-box {
+            background: #fffbf0;
+            border: 1px solid #ffe082;
+            border-radius: 10px;
+            padding: 14px 18px;
+            font-size: 12px;
+            color: #7a6000;
+            margin-bottom: 20px;
+        }
+
+        /* ── 푸터 ── */
+        .footer {
+            border-top: 1px solid var(--border);
+            padding: 18px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #aaa;
+            background: var(--white);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 16px;
+        }
+
+            .footer-links a {
+                color: #aaa;
+                text-decoration: none;
+            }
+
+                .footer-links a:hover {
+                    color: #666;
+                }
+
+        /* ── 반응형 ── */
+        @media (max-width: 600px) {
+            .page-wrap {
+                padding: 28px 14px 40px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card, .agree-card {
+                padding: 20px 18px;
+            }
+
+            .topbar {
+                padding: 0 18px;
+            }
+        }
+
+        /* 렌즈 착용시 기간 색상 */
+        input:disabled {
+            background: #f3f4f6;
+            color: #999;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- 상단 헤더 -->
+    <header class="topbar">
+        <div class="logo">
+            <img src="/images/logo.png" class="logo-image" alt="샘플 안과 로고">
+        </div>
+        <div class="topbar-right">
+            <div class="topbar-contact">
+                📞 담당자 연락처: <strong>010-0000-0000</strong>
+            </div>
+            <span class="topbar-help">도움말</span>
+        </div>
+    </header>
+
+    <div id="reservationWrap" class="page-wrap">
+
+        <!-- 페이지 타이틀 -->
+        <div class="page-title-area">
+            <h1>수술 및 검사 당일 예약</h1>
+            <p>
+                환자분의 안전하고 정확한 수술을 위해 아래 정보를 꼼꼼히 작성해 주세요. 일부 정보는 안전한<br>
+                진료를 위해 기존 시스템의 환자 정보와 연동됩니다.
+            </p>
+        </div>
+
+        <!-- 예약 신청서 배너 -->
+        <div class="banner-card">
+            <div class="banner-icon">📋</div>
+            <div class="banner-text">
+                <h3>예약 신청서</h3>
+                <p>모든 항목을 정확히 입력하주시면 빠른 예약 확정이 가능합니다.</p>
+            </div>
+        </div>
+
+        <!-- 환자 기본 정보 -->
+        <div class="card">
+            <div class="section-header">
+                <div>
+                    <h2>환자 기본 정보</h2>
+                    <p>신청해주신 정보를 기반으로 자동 입력되는 항목입니다.</p>
+                </div>
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>이름</label>
+                    <div class="input-wrap">
+                        <input type="text" id="name" value="홍길동" placeholder="이름">
+                        <button class="sync-btn" onclick="syncField('name')">↻ 연동됨</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>생년월일 <span class="required">*</span></label>
+                    <div class="input-wrap">
+                        <span class="input-icon">📅</span>
+                        <input type="date" id="birth" value="1990-05-15">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>핸드폰번호</label>
+                    <div class="input-wrap">
+                        <input type="tel" id="phone" placeholder="010-0000-0000">
+                        <button class="sync-btn" onclick="syncField('phone')">↻ 연동됨</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>희망 의료진</label>
+                    <div class="input-wrap">
+                        <span class="input-icon">🩺</span>
+                        <select id="doctor">
+                            <option value="김가람">김가람 원장님</option>
+                            <option value="이나래">이나래 원장님</option>
+                            <option value="박다솜">박다솜 원장님</option>
+                            <option value="최라온">최라온 원장님</option>
+                            <option value="정마루">정마루 원장님</option>
+                            <option value="강바다">강바다 원장님</option>
+                            <option value="조새봄">조새봄 원장님</option>
+                            <option value="윤아름">윤아름 원장님</option>
+                            <option value="한여름">한여름 원장님</option>
+                            <option value="임하늘">임하늘 원장님</option>
+                        </select>
+                        <button class="sync-btn" onclick="syncField('doctor')">↻ 연동됨</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 수술 및 검사 준비사항 -->
+        <div class="card">
+            <div class="section-header">
+                <div>
+                    <h2>수술 및 검사 준비사항</h2>
+                    <p>정확한 검사를 위해 렌즈 미착용 기간 준수가 필수적입니다.</p>
+                </div>
+            </div>
+
+            <div class="form-grid">
+
+                <!-- 렌즈착용여부 -->
+                <div class="form-group">
+                    <label>렌즈착용여부 <span class="required">*</span></label>
+                    <div class="radio-group" style="padding-top:8px;">
+                        <label class="radio-item">
+                            <input type="radio" name="lens" value="미착용" checked onchange="handleLens(this)"> 미착용
+                        </label>
+                        <div class="radio-col">
+                            <label class="radio-item">
+                                <input type="radio" name="lens" value="소프트 근시" onchange="handleLens(this)"> 소프트 근시
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="lens" value="소프트 난시" onchange="handleLens(this)"> 소프트 난시
+                            </label>
+                        </div>
+                        <div class="radio-col">
+                            <label class="radio-item">
+                                <input type="radio" name="lens" value="하드" onchange="handleLens(this)"> 하드
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="lens" value="드림" onchange="handleLens(this)"> 드림
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 렌즈마지막착용일자 -->
+                <div class="form-group">
+                    <label>렌즈마지막착용일자</label>
+
+                    <input type="text"
+                           id="lensPeriod"
+                           placeholder="예: 5월 14일"
+                           disabled>
+                </div>
+
+                <!-- 선호하는 수술방법 -->
+                <div class="form-group">
+                    <label>선호하는 수술방법 <span class="required">*</span></label>
+                    <select id="surgery">
+                        <option value="SMILE">스마일/스마일 PRO </option>
+                        <option value="LASIK/LASEK">라식/라섹</option>
+                        <option value="ICL/KPL">렌즈 삽입술 (ICL/KPL)</option>
+                        <option value="Viva">노안수술 (VIVA ICL)</option>
+                        <option value="CATARACT">백내장 수술</option>
+                        <option value="Custom">눈에맞는 수술</option>
+                    </select>
+                </div>
+
+                <!-- 약 질환 유무 -->
+                <div class="form-group">
+                    <label>약 질환 유무</label>
+                    <input type="text" id="disease" placeholder="복용 중인 약이나 지병이 있다면 입력해주세요">
+                </div>
+
+                <!-- 출국 또는 입대 일정 -->
+                <div class="form-group">
+                    <label>출국 또는 입대 일정</label>
+                    <input type="text" id="schedule" placeholder="일정이 있으신 경우 입력 (예: 12월 말 출국)">
+                </div>
+
+                <!-- 선호하는 예약 날짜 -->
+                <div class="form-group">
+                    <label>선호하는 예약 날짜 <span class="required">*</span></label>
+                    <div class="input-wrap">
+                        <span class="input-icon">📅</span>
+                        <input type="date" id="reserveDate">
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 당일 검사와 수술까지 선호여부 -->
+            <div style="margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--border);">
+                <label style="font-size:13px; font-weight:600; color:#555; margin-bottom:12px; display:block;">
+                    당일 검사와 수술까지 선호여부 (One-Day) <span class="required">*</span>
+                </label>
+                <div class="radio-group">
+                    <label class="radio-item">
+                        <input type="radio" name="oneday" value="Y" checked>
+                        <strong style="color: var(--blue);">Y (당일 수술 희망)</strong>
+                    </label>
+                    <label class="radio-item">
+                        <input type="radio" name="oneday" value="N">
+                        N (검사만 진행)
+                    </label>
+                </div>
+                <div style="margin-top: 12px; font-size: 12px; color: #888; line-height: 1.7;">
+                    ⓘ 당일 수술 시 아침 일찍 검사가 진행되며, 검사 결과에 따라 수술 가능 여부가 결정됩니다.
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 개인정보 수집 및 이용 동의 -->
+        <div class="agree-card">
+            <div class="agree-header">
+                <input type="checkbox" class="agree-checkbox" id="agreeCheck">
+                <div class="agree-header-text">
+                    개인정보 수집 및 이용 동의<span class="required-text">(필수)</span>
+                </div>
+            </div>
+
+            <div class="agree-body">
+                <p>'샘플(이하 '병원')은 고객님의 개인정보를 중요시하며, "정보통신망 이용촉진 및 정보보호에 관한 법률을 준수하고 있습니다. 본원은 개인정보취급방침을 통하여 고객님께서 제공하시는 개인정보가 어떠한 용도와 방식으로 이용되고 있으며, 개인정보보호를 위해 어떠한 조치가 취해지고 있는지 알려드립니다.</p>
+                <p>본원은 개인정보취급방침을 개정하는 경우 웹사이트 공지사항(또는 개별공지)을 통하여 공지할 것입니다.</p>
+                <p>
+                    <strong>1. 수집하는 개인정보의 항목 및 수집방법</strong><br>
+                    본원은 회원가입 시 서비스 이용을 위해 필요한 최소한의 개인정보만을 수집합니다.<br>
+                    귀하가 본원의 서비스를 이용하기 위해 회원가입 시 필수항목은 선택항목이 있는데, 매일수신여부 등과 같은 선택항목은 입력하지 않더라도 서비스 이용에는 제한이 없습니다.
+                </p>
+                <p>
+                    <strong>[진료항목]</strong><br>
+                    · 수집항목 : 성명, 주민등록번호, 주소, 연락처, 진료기록<br>
+                    ※ 의료법에 의한 고유식별정보 및 진료정보를 의무적으로 보유하여야 합<br>
+                    (별도 동의 필요요)
+                </p>
+                <p>
+                    <strong>[홈페이지 회원가입 시 수집항목]</strong><br>
+                    · 필수항목 : 성명, 아이디, 비밀번호, 주소, 연락처(전화번호, 휴대폰번호)<br>
+                    · 선택항목 : 이메일, 매일수신여부<br>
+                    · 서비스 이용 과정이나 서비스 제공 업무 처리 과정에서 다음과 같은 정보들이 자동으로 생성되어 수집될 수 있습니다. : 서비스 이용기록, 접속로그, 쿠키, 접속 IP 정보.
+                </p>
+            </div>
+        </div>
+
+
+
+        <!-- 제출 버튼 -->
+        <div class="btn-area">
+            <button id="submitBtn" class="btn-submit" onclick="submitReservation()">
+                ⓘ 예약 신청 완료하기
+            </button>
+            <button class="btn-cancel" onclick="cancelReservation()">취소</button>
+        </div>
+
+        <div class="btn-notice">
+            ⓘ 예약 신청 후 고객관리팀이 24시간 이내(영업일 기준)에 연락을 드립니다.
+        </div>
+
+    </div><!-- /page-wrap -->
+    <!-- 푸터 -->
+    <footer class="footer">
+        <span>© 2026 샘플 안과. All rights reserved.</span>
+        <div class="footer-links">
+            <a href="#">개인정보처리방침</a>
+            <a href="#">이용약관</a>
+            <a href="#">병원소개</a>
+        </div>
+    </footer>
+
+    <!-- 예약완료 -->
+    <div id="completeWrap"
+         style="
+       display:none;
+       min-height:100vh;
+       justify-content:center;
+       align-items:center;
+       background:#f4f7fb;
+     ">
+
+        <div style="
+      background:white;
+      padding:50px;
+      border-radius:20px;
+      box-shadow:0 4px 20px rgba(0,0,0,0.08);
+      text-align:center;
+      width:420px;
+  ">
+
+            <div style="font-size:64px; margin-bottom:20px;">
+                ✅
+            </div>
+
+            <div style="
+      font-size:26px;
+      font-weight:700;
+      margin-bottom:14px;
+      color:#222;
+    ">
+                예약 신청이 완료되었습니다
+            </div>
+
+            <div style="
+      font-size:15px;
+      line-height:1.7;
+      color:#666;
+      margin-bottom:30px;
+    ">
+                예약 희망 정보가 정상적으로 접수되었습니다.<br>
+                업무시간 내 담당자가 확인 후<br>
+                연락드릴 예정입니다.
+            </div>
+
+            <button onclick="location.href='/VIP/apply.html'"
+                    style="
+        width:100%;
+        height:50px;
+        border:none;
+        border-radius:12px;
+        background:#2a7be4;
+        color:white;
+        font-size:16px;
+        font-weight:700;
+        cursor:pointer;
+      ">
+                확인
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        window.addEventListener('DOMContentLoaded', () => {
+
+            loadPatientInfo();
+
+            // 초기 렌즈 상태 적용
+            const checkedLens =
+                document.querySelector('input[name="lens"]:checked');
+
+            if (checkedLens) {
+                handleLens(checkedLens);
+            }
+
+        });
+
+        async function loadPatientInfo() {
+
+            const params = new URLSearchParams(location.search);
+            const token = params.get('token');
+
+            if (!token) {
+                alert('잘못된 접근입니다.');
+                history.back();
+                return;
+            }
+
+            // ⭐ 저장 단계에서 쓰려고 token 보관
+            window.__accessToken = token;
+
+            try {
+                const res = await fetch(`/api/reservation-info/${token}`);
+                const result = await res.json();
+
+
+                // 이미 예약 완료
+                if (result.completed) {
+
+                    document.body.innerHTML = `
+                  <div style="
+                    height:100vh;
+                    display:flex;
+                    justify-content:center;
+                    align-items:center;
+                    background:#f5f7fb;
+                    font-family:'Noto Sans KR', sans-serif;
+                  ">
+                    <div style="
+                      background:white;
+                      padding:40px;
+                      border-radius:16px;
+                      box-shadow:0 4px 24px rgba(0,0,0,0.08);
+                      text-align:center;
+                      max-width:420px;
+                    ">
+
+                      <div style="
+                        font-size:52px;
+                        margin-bottom:16px;
+                      ">
+                        📋
+                      </div>
+
+                      <h2 style="
+                        font-size:22px;
+                        margin-bottom:14px;
+                        color:#222;
+                      ">
+                        이미 예약 신청 완료
+                      </h2>
+
+                      <p style="
+                        color:#666;
+                        line-height:1.8;
+                        font-size:15px;
+                      ">
+                        신청된 내역이 존재합니다.<br>
+                        수정을 원하시면 담당자에게 문의 부탁드립니다.<br>
+                      </p>
+                      <h2 style="
+                        font-size:22px;
+                        margin-bottom:14px;
+                        color:#222;
+                      ">
+                         010-0000-0000
+                       </h2>
+
+
+                    </div>
+                  </div>
+                `;
+
+                    return;
+                }
+
+
+                // 링크 만료
+                if (result.expired) {
+
+                    alert('예약 링크가 만료되었습니다.');
+                    return;
+                }
+
+
+                if (result.success) {
+
+                    window.__appId = result.data.AppID;   // ⭐ 저장 때 사용
+
+                    document.getElementById('name').value =
+                        result.data.PatientName || '';
+
+                    document.getElementById('phone').value =
+                        result.data.PatientPhone || '';
+
+                    document.getElementById('doctor').value =
+                        result.data.DesiredStaff || '';
+                }
+
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        /* 연동됨 버튼 */
+        function syncField(fieldId) {
+            showToast('정보가 연동되었습니다.');
+        }
+
+        /* 렌즈 착용 여부 변경 */
+        function handleLens(el) {
+
+            const lensPeriod =
+                document.getElementById('lensPeriod');
+
+            // 미착용
+            if (el.value === '미착용') {
+
+                lensPeriod.value = '';
+                lensPeriod.placeholder = '해당 없음';
+                lensPeriod.disabled = true;
+
+            } else {
+
+                lensPeriod.disabled = false;
+                lensPeriod.placeholder = '예: 5월 14일';
+            }
+        }
+
+        /* 예약 신청 제출 */
+        async function submitReservation() {
+
+            const submitBtn = document.getElementById('submitBtn');
+
+            // 중복 클릭 방지
+            if (submitBtn.disabled) {
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerText = '예약 신청 중...';
+
+            const agreeCheck = document.getElementById('agreeCheck').checked;
+
+            // 개인정보 동의 체크
+            if (!agreeCheck) {
+
+                showToast('개인정보 수집 및 이용 동의가 필요합니다.', 'error');
+
+                submitBtn.disabled = false;
+                submitBtn.innerText = 'ⓘ 예약 신청 완료하기';
+
+                return;
+            }
+
+            const reserveDate = document.getElementById('reserveDate').value;
+
+            // 날짜 입력 체크
+            if (!reserveDate) {
+
+                showToast('선호하는 예약 날짜를 입력해주세요.', 'error');
+
+                submitBtn.disabled = false;
+                submitBtn.innerText = 'ⓘ 예약 신청 완료하기';
+
+                return;
+            }
+
+            // 과거 날짜 체크
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const selectedDate = new Date(reserveDate);
+
+            if (selectedDate < today) {
+
+                showToast('과거 날짜는 선택할 수 없습니다.', 'error');
+
+                submitBtn.disabled = false;
+                submitBtn.innerText = 'ⓘ 예약 신청 완료하기';
+
+                return;
+            }
+
+            const appId = window.__appId;   // ⭐ 조회 때 받아둔 값
+
+            const data = {
+                appId,
+                token: window.__accessToken,   // ⭐ 예약 링크 토큰 (서버 검증용)
+                name: document.getElementById('name').value,
+                birth: document.getElementById('birth').value,
+                phone: document.getElementById('phone').value,
+                doctor: document.getElementById('doctor').value,
+                lens: document.querySelector('input[name="lens"]:checked')?.value,
+                lensPeriod: document.getElementById('lensPeriod').value,
+                surgery: document.getElementById('surgery').value,
+                disease: document.getElementById('disease').value,
+                schedule: document.getElementById('schedule').value,
+                reserveDate,
+                oneday: document.querySelector('input[name="oneday"]:checked')?.value,
+            };
+
+            try {
+
+                console.log(data);
+
+                const res = await fetch('/api/reservations', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await res.json();
+
+                console.log(result);
+
+                // 링크 만료
+                if (result.expired) {
+
+                    showToast('예약 링크가 만료되었습니다.', 'error');
+
+                    submitBtn.disabled = false;
+                    submitBtn.innerText = 'ⓘ 예약 신청 완료하기';
+
+                    return;
+                }
+
+                // 이미 예약 완료
+                if (result.completed) {
+
+                    showToast(
+                        '이미 예약 신청된 내역이 존재합니다. 수정이 필요하시면 담당자에게 문의 부탁드립니다.',
+                        'error'
+                    );
+
+                    submitBtn.disabled = true;
+                    submitBtn.innerText = '예약 완료';
+
+                    return;
+                }
+
+                // 성공
+                if (result.success) {
+
+                    document.getElementById('reservationWrap').style.display = 'none';
+
+                    document.getElementById('completeWrap').style.display = 'flex';
+
+                    return;
+                }
+
+                // 실패
+                submitBtn.disabled = false;
+                submitBtn.innerText = 'ⓘ 예약 신청 완료하기';
+
+                showToast(result.message || '예약 신청에 실패했습니다.', 'error');   // ⭐ 서버 안내문구 표시 (예: < > 입력 불가)
+
+            } catch (err) {
+
+                console.error(err);
+
+                submitBtn.disabled = false;
+                submitBtn.innerText = 'ⓘ 예약 신청 완료하기';
+
+                showToast('서버 오류가 발생했습니다.', 'error');
+            }
+        }
+
+        /* 예약 취소 */
+        function cancelReservation() {
+
+            if (confirm('예약 신청을 취소하시겠습니까?')) {
+                history.back();
+            }
+
+        }
+        /* 토스트 알림 */
+        function showToast(msg, type = 'success') {
+
+            const toast = document.createElement('div');
+
+            toast.innerText = msg;
+
+            Object.assign(toast.style, {
+                position: 'fixed',
+                top: '50%',
+                left: '50%',
+                transform: 'translate(-50%, -50%)',
+
+                background: type === 'error' ? '#e84040' : '#222',
+                color: '#fff',
+
+                padding: '18px 28px',
+                borderRadius: '12px',
+
+                fontSize: '15px',
+                fontWeight: '600',
+
+                zIndex: '9999',
+
+                boxShadow: '0 6px 24px rgba(0,0,0,0.25)',
+
+                opacity: '1',
+                transition: 'opacity 0.3s'
+            });
+
+            document.body.appendChild(toast);
+
+            // 3초 유지
+            setTimeout(() => {
+                toast.style.opacity = '0';
+            }, 3000);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 3400);
+        }
+
+        // 날짜 과거 선택 방지
+        window.addEventListener('DOMContentLoaded', () => {
+
+            const reserveDateInput = document.getElementById('reserveDate');
+
+            if (reserveDateInput) {
+
+                const today = new Date().toISOString().split('T')[0];
+
+                reserveDateInput.min = today;
+
+            }
+
+        });
+
+    </script>
+</body>
+</html>

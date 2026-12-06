@@ -1,0 +1,8 @@
+.env
+*.log
+logs/
+*.db
+__pycache__/
+*.bak
+node_modules/
+.vs/

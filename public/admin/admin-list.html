@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>수술 기록 관리 | 샘플 안과</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --blue: #2a7be4;
+            --blue-light: #e8f1fd;
+            --bg: #f4f7fb;
+            --white: #ffffff;
+            --border: #eaedf2;
+            --text: #222;
+            --text-sub: #888;
+            --radius: 10px;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        /* ── 전체 레이아웃 ── */
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ── 사이드바 ── */
+        .sidebar {
+            width: 220px;
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .sidebar-logo {
+            padding: 22px 20px 18px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .sidebar-logo-icon {
+            width: 34px;
+            height: 34px;
+            background: var(--blue);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+        }
+
+        .sidebar-logo-text {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--blue);
+            line-height: 1.2;
+        }
+
+        .sidebar-logo-sub {
+            font-size: 11px;
+            color: var(--text-sub);
+        }
+
+        .sidebar-menu-label {
+            font-size: 11px;
+            color: #bbb;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            padding: 20px 20px 8px;
+            text-transform: uppercase;
+        }
+
+        .menu {
+            list-style: none;
+            padding: 0 12px;
+            flex: 1;
+        }
+
+            .menu li {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 11px 12px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 14px;
+                font-weight: 500;
+                color: #555;
+                margin-bottom: 2px;
+                transition: background 0.15s;
+            }
+
+                .menu li:hover {
+                    background: var(--bg);
+                }
+
+                .menu li.active {
+                    background: var(--blue-light);
+                    color: var(--blue);
+                    font-weight: 700;
+                }
+
+                .menu li .icon {
+                    width: 18px;
+                    text-align: center;
+                    font-size: 15px;
+                }
+
+        .sidebar-bottom {
+            padding: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+            .sidebar-bottom li {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 10px 12px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 13px;
+                color: #777;
+                list-style: none;
+                transition: background 0.15s;
+            }
+
+                .sidebar-bottom li:hover {
+                    background: var(--bg);
+                }
+
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .user-avatar {
+            width: 34px;
+            height: 34px;
+            background: #dbe8fb;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+        }
+
+        .user-name {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .user-role {
+            font-size: 11px;
+            color: var(--text-sub);
+        }
+
+        /* ── 메인 ── */
+        .main {
+            margin-left: 220px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* ── 상단 헤더 ── */
+        /*.topbar {
+          background: var(--white);
+          border-bottom: 1px solid var(--border);
+          padding: 0 28px;
+          height: 58px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          position: sticky;
+          top: 0;
+          z-index: 90;
+        }
+
+        .topbar-title {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+
+        .topbar-title h2 {
+          font-size: 17px;
+          font-weight: 700;
+        }
+
+        .topbar-title .divider {
+          color: #ddd;
+          font-size: 18px;
+        }
+
+        .topbar-title .sub {
+          font-size: 13px;
+          color: var(--text-sub);
+        }
+
+        .topbar-right {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+
+        .topbar-icon-btn {
+          width: 36px; height: 36px;
+          border: 1px solid var(--border);
+          border-radius: 8px;
+          background: var(--white);
+          cursor: pointer;
+          display: flex; align-items: center; justify-content: center;
+          font-size: 16px;
+          color: #555;
+        }*/
+
+        .admin-menu-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--white);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        /* ── 콘텐츠 영역 ── */
+        .content-wrap {
+            padding: 28px;
+            flex: 1;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 22px;
+        }
+
+            .page-header h1 {
+                font-size: 22px;
+                font-weight: 700;
+                margin-bottom: 4px;
+            }
+
+            .page-header .page-desc {
+                font-size: 13px;
+                color: var(--text-sub);
+            }
+
+        .total-count {
+            font-size: 13px;
+            color: var(--text-sub);
+            white-space: nowrap;
+            padding-top: 6px;
+        }
+
+            .total-count strong {
+                color: var(--blue);
+                font-weight: 700;
+            }
+
+        /* ── 검색 영역 ── */
+        .search-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-input-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 240px;
+        }
+
+            .search-input-wrap .search-icon {
+                position: absolute;
+                left: 12px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: #aaa;
+                font-size: 15px;
+            }
+
+            .search-input-wrap input {
+                width: 100%;
+                height: 40px;
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                padding: 0 14px 0 36px;
+                font-size: 13px;
+                font-family: inherit;
+                outline: none;
+                transition: border 0.15s;
+            }
+
+                .search-input-wrap input:focus {
+                    border-color: var(--blue);
+                }
+
+        .filter-btn {
+            height: 40px;
+            padding: 0 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--white);
+            font-size: 13px;
+            font-family: inherit;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #444;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+            .filter-btn:hover {
+                background: var(--bg);
+            }
+
+        .period-group {
+            display: flex;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            background: var(--white);
+        }
+
+            .period-group button {
+                height: 40px;
+                padding: 0 14px;
+                border: none;
+                border-right: 1px solid var(--border);
+                background: transparent;
+                font-size: 13px;
+                font-family: inherit;
+                cursor: pointer;
+                color: #555;
+                transition: background 0.12s, color 0.12s;
+                white-space: nowrap;
+            }
+
+                .period-group button:last-child {
+                    border-right: none;
+                }
+
+                .period-group button:hover {
+                    background: var(--bg);
+                }
+
+                .period-group button.active {
+                    background: var(--blue);
+                    color: white;
+                    font-weight: 600;
+                }
+
+        .add-btn {
+            height: 40px;
+            padding: 0 18px;
+            background: var(--blue);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: opacity 0.15s;
+        }
+
+            .add-btn:hover {
+                opacity: 0.88;
+            }
+
+        /* ── 테이블 카드 ── */
+        .table-card {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead tr {
+            background: #f7f9fc;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            padding: 13px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #555;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+            th:last-child {
+                text-align: center;
+            }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr {
+            transition: background 0.1s;
+            cursor: pointer;
+        }
+
+            tbody tr:hover {
+                background: #fafcff;
+            }
+
+        /* 환자명 */
+        .patient-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        /* 수술방법 뱃지 */
+        .method-badge {
+            display: inline-block;
+            border: 1.5px solid var(--blue);
+            color: var(--blue);
+            padding: 4px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        /* 1개월 후 결과 */
+        .result-text {
+            font-size: 13px;
+            color: #333;
+        }
+
+        /* 별점 */
+        .star-wrap {
+            display: flex;
+            gap: 2px;
+        }
+
+        .star {
+            font-size: 18px;
+            color: #ddd;
+            cursor: default;
+            transition: color 0.1s;
+            line-height: 1;
+        }
+
+            .star.filled {
+                color: #fbbf24;
+            }
+
+            .star:hover {
+                color: #fbbf24;
+            }
+
+        /* 수술일자 */
+        .date-text {
+            font-size: 13px;
+            color: #444;
+        }
+
+        /* 액션 버튼 */
+        .action-btns {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: var(--white);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #666;
+            transition: background 0.12s, border-color 0.12s;
+        }
+
+            .icon-btn:hover {
+                background: var(--blue-light);
+                border-color: var(--blue);
+                color: var(--blue);
+            }
+
+            .icon-btn.save-btn:hover {
+                background: #e8f5e9;
+                border-color: #28a745;
+                color: #28a745;
+            }
+
+        /* ── 페이지네이션 ── */
+        .pagination-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-top: 1px solid var(--border);
+            background: var(--white);
+        }
+
+        .page-info {
+            font-size: 13px;
+            color: var(--text-sub);
+        }
+
+        .pagination {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .page-btn {
+            min-width: 34px;
+            height: 34px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: var(--white);
+            font-size: 13px;
+            font-family: inherit;
+            cursor: pointer;
+            color: #555;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.12s;
+        }
+
+            .page-btn:hover {
+                background: var(--bg);
+            }
+
+            .page-btn.active {
+                background: var(--blue);
+                color: white;
+                border-color: var(--blue);
+                font-weight: 700;
+            }
+
+            .page-btn.nav {
+                padding: 0 12px;
+                color: #444;
+                font-weight: 500;
+            }
+
+        .page-dots {
+            font-size: 13px;
+            color: #aaa;
+            padding: 0 4px;
+        }
+
+        /* ── 하단 푸터 ── */
+        .footer {
+            padding: 16px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #aaa;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 16px;
+        }
+
+            .footer-links a {
+                color: #aaa;
+                text-decoration: none;
+            }
+
+                .footer-links a:hover {
+                    color: #666;
+                }
+
+        /* ── 모달 ── */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+
+            .modal.open {
+                display: flex;
+            }
+
+        .modal-content {
+            width: 500px;
+            background: white;
+            border-radius: 14px;
+            padding: 28px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+
+            .modal-header h3 {
+                font-size: 17px;
+                font-weight: 700;
+            }
+
+        .close-btn {
+            width: 30px;
+            height: 30px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .detail-row {
+            margin-bottom: 14px;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-bottom: 4px;
+        }
+
+        .detail-val {
+            font-size: 14px;
+        }
+
+        /* 수정 모달 */
+        .edit-form label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-sub);
+            margin-bottom: 5px;
+            margin-top: 14px;
+        }
+
+        .edit-form select,
+        .edit-form input[type="date"] {
+            width: 100%;
+            height: 40px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0 12px;
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+        }
+
+            .edit-form select:focus,
+            .edit-form input:focus {
+                border-color: var(--blue);
+            }
+
+        .edit-star-wrap {
+            display: flex;
+            gap: 4px;
+            margin-top: 6px;
+        }
+
+        .edit-star {
+            font-size: 26px;
+            cursor: pointer;
+            color: #ddd;
+            transition: color 0.1s;
+        }
+
+            .edit-star.filled {
+                color: #fbbf24;
+            }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 22px;
+        }
+
+        .btn-cancel {
+            height: 38px;
+            padding: 0 18px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: white;
+            font-family: inherit;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .btn-save {
+            height: 38px;
+            padding: 0 18px;
+            border: none;
+            border-radius: 8px;
+            background: var(--blue);
+            color: white;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="layout">
+
+        <!-- ── 사이드바 ── -->
+        <aside class="sidebar">
+
+            <div class="sidebar-logo">
+                <img src="/images/logo.png" class="logo-image" alt="샘플 안과 로고">
+            </div>
+
+            <div class="sidebar-menu-label">MENU</div>
+
+            <ul class="menu">
+                <li onclick="location.href='/VIP/apply.html'">
+                    <span class="icon">📅</span> VIP 예약신청
+                </li>
+                <li onclick="location.href='/general/general-apply.html'">
+                    <span class="icon">🩺</span> 검사 예약신청
+                </li>
+                <li style="height:1px;background:#eaedf2;margin:6px 12px;padding:0;cursor:default;pointer-events:none;"></li>
+                <li class="active">
+                    <span class="icon">📋</span> 수술 기록 관리
+                </li>
+                <li onclick="location.href='/statistics.html'">
+                    <span class="icon">📊</span> 통계 분석
+                </li>
+                <li onclick="location.href='/VIP/vip-contacts.html'">
+                    <span class="icon">📇</span> VIP 문자발송
+                </li>
+                <li onclick="location.href='/general/general-review.html'">
+                    <span class="icon">⭐</span> 수술후기
+                </li>
+                <li onclick="location.href='/admin/influencer.html'">
+                    <span class="icon">📣</span> 인플루언서 링크
+                </li>
+            </ul>
+
+            <ul class="sidebar-bottom">
+                <li onclick="logout()">
+                    <span class="icon">↩️</span> 로그아웃
+                </li>
+            </ul>
+
+            <div class="sidebar-user">
+                <div class="user-avatar">👤</div>
+                <div>
+                    <div class="user-name" id="adminName">관리자</div>
+                    <div class="user-role" id="adminDept">부서정보</div>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- ── 메인 ── -->
+        <div class="main">
+
+            <!-- 상단 헤더 -->
+            <!--  <header class="topbar">
+                  <div class="topbar-title">
+                    <h2>소개자 현황</h2>
+                    <span class="divider">|</span>
+                    <span class="sub">환자 관리 시스템</span>
+                  </div>
+                  <div class="topbar-right">
+                    <button class="admin-menu-btn" id="adminMenuBtn">
+                      관리자 메뉴 ▾
+                    </button>
+                  </div>
+                </header>
+            -->
+            <!-- 콘텐츠 -->
+            <div class="content-wrap">
+
+                <div class="page-header">
+                    <div>
+                        <h1>소개자 현황</h1>
+                        <p class="page-desc">환자 관리 시스템 : 소개된 환자들의 수술 경과 및 만족도를 관리합니다.</p>
+                    </div>
+                    <div class="total-count" id="totalCountText">
+                        총 <strong>0</strong>명의 데이터가 조회되었습니다.
+                    </div>
+                </div>
+
+                <!-- 검색 바 -->
+                <div class="search-bar">
+                    <div class="search-input-wrap">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="searchKeyword"
+                               placeholder="환자 성함 또는 수술명을 검색하세요..."
+                               autocomplete="off"
+                               onkeydown="if(event.key==='Enter') loadList()">
+                    </div>
+
+                    <div class="period-group">
+                        <button id="period30" onclick="setPeriod('30')">최근 30일</button>
+                        <button id="period90" onclick="setPeriod('90')">90일</button>
+                        <button class="active" id="periodAll" onclick="setPeriod('all')">전체</button>
+                    </div>
+
+
+                </div>
+
+                <!-- 테이블 카드 -->
+                <div class="table-card">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width:70px;">구분</th>
+                                    <th>환자</th>
+                                    <th>수술방법</th>
+                                    <th>1개월 후 결과</th>
+                                    <th>만족도</th>
+                                    <th>수술일자</th>
+                                    <th style="text-align:center;">저장 수정 상세</th>
+                                </tr>
+                            </thead>
+                            <tbody id="listBody">
+                                <!-- 데이터 삽입 -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 페이지네이션 -->
+                    <div class="pagination-wrap">
+                        <div class="page-info" id="pageInfo">전체 0페이지 중 1페이지 표시 중</div>
+                        <div class="pagination" id="paginationArea"></div>
+                    </div>
+                </div>
+
+            </div><!-- /content-wrap -->
+            <!-- 푸터 -->
+            <footer class="footer">
+                <span>© 2026 샘플 안과. All rights reserved.</span>
+                <div class="footer-links">
+                    <a href="#">개인정보처리방침</a>
+                    <a href="#">이용약관</a>
+                    <a href="#">병원소개</a>
+                </div>
+            </footer>
+
+        </div><!-- /main -->
+    </div><!-- /layout -->
+    <!-- ── 상세 모달 ── -->
+    <div id="detailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>소개 상세정보</h3>
+                <button class="close-btn" onclick="closeModal('detailModal')">✕</button>
+            </div>
+            <div id="detailBody"></div>
+        </div>
+    </div>
+
+    <!-- ── 수정 모달 ── -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>수술 정보 수정</h3>
+                <button class="close-btn" onclick="closeModal('editModal')">✕</button>
+            </div>
+            <div class="edit-form" id="editForm">
+                <input type="hidden" id="editAppId">
+
+                <label>수술방법</label>
+                <select id="editMethod">
+                    <option value="">선택</option>
+                    <option value="라식">라식</option>
+                    <option value="라섹">라섹</option>
+                    <option value="퍼스널아이즈 라식">퍼스널아이즈 라식</option>
+                    <option value="퍼스널아이즈 라섹">퍼스널아이즈 라섹</option>
+                    <option value="스마일">스마일</option>
+                    <option value="스마일 프로">스마일 프로</option>
+                    <option value="프레스비욘드">프레스비욘드</option>
+                    <option value="렌즈 삽입술">렌즈 삽입술</option>
+                    <option value="백내장 수술 (단초점)">백내장 수술 (단초점)</option>
+                    <option value="백내장 수술 (다초점)">백내장 수술 (다초점)</option>
+                </select>
+
+                <label>1개월 후 결과</label>
+                <select id="editResult">
+                    <option value="">선택</option>
+                    <option value="우수 (시력 1.2)">우수 (시력 1.2)</option>
+                    <option value="우수 (시력 1.0)">우수 (시력 1.0)</option>
+                    <option value="경과 관찰 중">경과 관찰 중</option>
+                    <option value="불편">불편</option>
+                </select>
+
+                <label>수술일자</label>
+                <input type="date" id="editDate">
+
+                <label>만족도</label>
+                <div class="edit-star-wrap" id="editStarWrap">
+                    <span class="edit-star" data-val="1" onclick="setEditStar(1)">★</span>
+                    <span class="edit-star" data-val="2" onclick="setEditStar(2)">★</span>
+                    <span class="edit-star" data-val="3" onclick="setEditStar(3)">★</span>
+                    <span class="edit-star" data-val="4" onclick="setEditStar(4)">★</span>
+                    <span class="edit-star" data-val="5" onclick="setEditStar(5)">★</span>
+                </div>
+                <input type="hidden" id="editStar" value="0">
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeModal('editModal')">취소</button>
+                <button class="btn-save save-btn" onclick="saveEdit()">저장</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        const API_BASE = '';
+        /* ── 상태 ── */
+        let currentPeriod = 'all';
+        let currentPage = 1;
+        const PAGE_SIZE = 8;
+        let allData = [];
+
+        /* ── 초기화 ── */
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // 로그인 체크
+            const adminToken = localStorage.getItem('adminToken');
+
+            if (!adminToken) {
+                alert('로그인이 필요합니다.');
+                location.href = '/admin/admin-login.html';
+                return;   // ⭐ 토큰 없으면 아래 코드 실행 막기
+            }
+
+            // 관리자 정보 표시
+            const adminName = localStorage.getItem('adminName');
+            const adminDept = localStorage.getItem('adminDept');
+            const adminRole = localStorage.getItem('adminRole') || '';
+
+            // 관리자명
+            document.getElementById('adminName').innerText =
+                adminName + (adminRole ? ' ' + adminRole : '');
+
+            document.getElementById('adminDept').innerText =
+                adminDept;
+
+            // 기존 로딩 함수 실행
+            loadList();
+
+        });
+        let searchTimer; /* 자동조회 */
+
+        document.getElementById('searchKeyword').addEventListener('input', () => {
+            clearTimeout(searchTimer);
+
+            searchTimer = setTimeout(() => {
+                currentPage = 1;
+                loadList('all');
+            }, 300);
+        });
+
+        /* ── 기간 설정 ── */
+        function setPeriod(val) {
+            currentPeriod = val;
+            currentPage = 1;
+            ['30', '90', 'all'].forEach(v => {
+                const id = v === 'all' ? 'periodAll' : 'period' + v;
+                document.getElementById(id).classList.toggle('active', v === val);
+            });
+            loadList();
+        }
+
+        /* ── 목록 조회 ── */
+        async function loadList() {
+            try {
+                const keyword = document.getElementById('searchKeyword').value.trim();
+
+                const params = new URLSearchParams();
+
+                if (keyword) {
+                    params.append('keyword', keyword);
+                }
+
+                const res = await fetch(`/api/admin/referrals?${params.toString()}`, {
+                    headers: { 'Authorization': 'Bearer ' + localStorage.getItem('adminToken') }
+                });
+
+                if (res.status === 401) {
+                    localStorage.removeItem('adminToken');
+                    alert('로그인이 필요합니다. 다시 로그인해주세요.');
+                    location.href = '/admin/admin-login.html';
+                    return;
+                }
+
+                if (!res.ok) {
+                    throw new Error('API 오류');
+                }
+
+                const result = await res.json();
+
+                let data = result.data || [];
+
+                /* 기간 필터 */
+                if (currentPeriod !== 'all') {
+                    const days = parseInt(currentPeriod);
+
+                    const cutoff = new Date();
+                    cutoff.setHours(0, 0, 0, 0);
+
+                    cutoff.setDate(cutoff.getDate() - days);
+
+                    data = data.filter(x => {
+                        if (!x.SurgeryDate) return false;
+
+                        const surgeryDate = new Date(x.SurgeryDate.split('T')[0]);
+
+                        return surgeryDate >= cutoff;
+                    });
+                }
+
+                allData = data;
+
+                /* 총 건수 */
+                document.getElementById('totalCountText').innerHTML =
+                    `총 <strong>${data.length.toLocaleString()}</strong>명의 데이터가 조회되었습니다.`;
+
+                renderPage(currentPage);
+
+            } catch (err) {
+                console.error(err);
+                renderEmpty();
+            }
+        }
+
+        /* ── 페이지 렌더 ── */
+        function renderPage(page) {
+            currentPage = page;
+            const total = allData.length;
+            const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+            const start = (page - 1) * PAGE_SIZE;
+            const items = allData.slice(start, start + PAGE_SIZE);
+
+            document.getElementById('pageInfo').innerText =
+                `전체 ${pages}페이지 중 ${page}페이지 표시 중`;
+
+            renderTable(items);
+            renderPagination(page, pages);
+        }
+
+        /* ── 테이블 렌더 ── */
+        /* ⭐ XSS 방지: 화면에 넣는 사용자 입력값은 반드시 esc()로 감싼다
+           esc(v)    : HTML 본문/속성용 이스케이프
+           jsAttr(v) : onclick="fn('...')" 안의 문자열 인자용 (JS 이스케이프 후 HTML 이스케이프) */
+        function esc(v) {
+            return String(v == null ? '' : v)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function jsAttr(v) {
+            return esc(String(v == null ? '' : v)
+                .replace(/\\/g, '\\\\').replace(/'/g, "\\'")
+                .replace(/\r/g, '\\r').replace(/\n/g, '\\n'));
+        }
+
+        /* 유입 구분 뱃지: VIP 유입 / 일반 유입 */
+        function inflowBadge(type) {
+            const t = (type || '').toString().toUpperCase();
+            if (t === 'VIP') return '<span class="inflow-badge inflow-vip">VIP</span>';
+            return '<span class="inflow-badge inflow-normal">일반</span>';
+        }
+
+        function renderTable(items) {
+            const body = document.getElementById('listBody');
+            if (!items.length) {
+                body.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:40px;color:#aaa;">데이터가 없습니다</td></tr>`;
+                return;
+            }
+            body.innerHTML = items.map(item => `
+                    <tr>
+
+                        <td>${inflowBadge(item.CustomerType)}</td>
+                        <td>
+                        <span class="patient-name">${esc(item.PatientName)}</span>
+                        </td>
+
+                        <td>
+                        <span class="method-badge">
+                            ${esc(item.SurgeryMethod || '-')}
+                        </span>
+                        </td>
+
+                        <td>
+                        <span class="result-text">
+                            ${esc(item.Result1Month || '-')}
+                        </span>
+                        </td>
+
+                        <td>
+                        <div class="star-wrap">
+                            ${[1, 2, 3, 4, 5].map(n =>
+                `<span class="star ${n <= (item.Satisfaction || 0) ? 'filled' : ''}">★</span>`
+            ).join('')}
+                        </div>
+                        </td>
+
+                        <td>
+                        <span class="date-text">
+                            ${esc(item.SurgeryDate ? item.SurgeryDate.split('T')[0] : '-')}
+                        </span>
+                        </td>
+
+                        <td onclick="event.stopPropagation()">
+                        <div class="action-btns">
+
+                            <button class="icon-btn"
+                                title="수정"
+                                onclick="openEditModalById('${jsAttr(item.AppID)}')">
+                                ✏️
+                            </button>
+
+                            <button class="icon-btn"
+                                title="상세"
+                                onclick="showDetailById('${jsAttr(item.AppID)}')">
+                                ⋯
+                            </button>
+
+                            <button class="icon-btn"
+                                title="환자정보 수정"
+                                onclick="openPatientModal('${jsAttr(item.AppID)}', '${jsAttr(item.PatientName)}', '${jsAttr(item.PatientPhone)}')">
+                                👤
+                            </button>
+
+                            <button class="icon-btn"
+                                title="삭제"
+                                style="color:#e5484d;"
+                                onclick="openDeleteModal('${jsAttr(item.AppID)}', '${jsAttr(item.PatientName)}')">
+                                🗑️
+                            </button>
+
+                        </div>
+                        </td>
+
+                    </tr>
+                    `).join('');
+        }
+
+        /* ── 페이지네이션 렌더 ── */
+        function renderPagination(current, total) {
+
+            const area = document.getElementById('paginationArea');
+
+            if (total <= 1) {
+                area.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+
+            html += `<button class="page-btn nav" onclick="goPage(${current - 1})" ${current === 1 ? 'disabled' : ''}>이전</button>`;
+
+            const pages = [];
+            if (total <= 7) {
+                for (let i = 1; i <= total; i++) pages.push(i);
+            } else {
+                pages.push(1);
+                if (current > 3) pages.push('...');
+                for (let i = Math.max(2, current - 1); i <= Math.min(total - 1, current + 1); i++) pages.push(i);
+                if (current < total - 2) pages.push('...');
+                pages.push(total);
+            }
+
+            pages.forEach(p => {
+                if (p === '...') {
+                    html += `<span class="page-dots">...</span>`;
+                } else {
+                    html += `<button class="page-btn ${p === current ? 'active' : ''}" onclick="goPage(${p})">${p}</button>`;
+                }
+            });
+
+            html += `<button class="page-btn nav" onclick="goPage(${current + 1})" ${current === total ? 'disabled' : ''}>다음</button>`;
+
+            area.innerHTML = html;
+        }
+
+        function goPage(p) {
+            const total = Math.max(1, Math.ceil(allData.length / PAGE_SIZE));
+            if (p < 1 || p > total) return;
+            renderPage(p);
+        }
+
+        function renderEmpty() {
+            document.getElementById('listBody').innerHTML =
+                `<tr><td colspan="7" style="text-align:center;padding:40px;color:#aaa;">데이터를 불러올 수 없습니다</td></tr>`;
+            document.getElementById('paginationArea').innerHTML = '';
+        }
+
+
+        /* ── 수정 모달 별점 ── */
+        let editStarVal = 0;
+        function setEditStar(val) {
+            editStarVal = val;
+            document.getElementById('editStar').value = val;
+            document.querySelectorAll('.edit-star').forEach((s, i) => {
+                s.classList.toggle('filled', i < val);
+            });
+        }
+
+        /* ── 저장 ── */
+        async function saveSurgery(appId) {
+
+            const item = allData.find(x => x.AppID == appId);
+
+            if (!item) {
+                alert('데이터를 찾을 수 없습니다');
+                return;
+            }
+
+            try {
+
+                const payload = {
+                    appId: appId,
+                    surgeryMethod: item.SurgeryMethod || '',
+                    surgeryDate: item.SurgeryDate ? item.SurgeryDate.split('T')[0] : '',
+                    result1Month: item.Result1Month || '',
+                    satisfaction: item.Satisfaction || 0
+                };
+
+                const res = await fetch(`/api/surgery/save`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + localStorage.getItem('adminToken')
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!res.ok) {
+                    throw new Error('저장 실패');
+                }
+
+                const result = await res.json();
+
+                if (result.success) {
+                    showToast('저장 완료!');
+                } else {
+                    alert(result.message || '저장 실패');
+                }
+
+            } catch (err) {
+                console.error(err);
+                alert('서버 오류');
+            }
+        }
+
+        /* ── 수정 모달 열기 ── */
+        function openEditModal(item) {
+
+            document.getElementById('editAppId').value = item.AppID;
+
+            /* 수술방법 */
+            const methodSelect = document.getElementById('editMethod');
+
+            [...methodSelect.options].forEach(opt => {
+                opt.selected =
+                    (opt.text.trim() === (item.SurgeryMethod || '').trim());
+            });
+
+            /* 결과 */
+            const resultSelect = document.getElementById('editResult');
+
+            [...resultSelect.options].forEach(opt => {
+                opt.selected =
+                    (opt.text.trim() === (item.Result1Month || '').trim());
+            });
+
+            /* 날짜 */
+            document.getElementById('editDate').value =
+                item.SurgeryDate
+                    ? item.SurgeryDate.split('T')[0]
+                    : '';
+
+            /* 별점 */
+            setEditStar(item.Satisfaction || 0);
+
+            document.getElementById('editModal').classList.add('open');
+        }
+
+        /* ── AppID로 수정모달 열기 ── */
+        function openEditModalById(appId) {
+
+            const item = allData.find(x => x.AppID == appId);
+
+            if (!item) {
+                alert('데이터를 찾을 수 없습니다');
+                return;
+            }
+
+            openEditModal(item);
+        }
+
+        /* ── 상세 보기 ── */
+        function showDetailById(appId) {
+
+            const item = allData.find(x => x.AppID == appId);
+
+            if (!item) {
+                alert('데이터를 찾을 수 없습니다');
+                return;
+            }
+
+            showDetail(item);
+        }
+        async function saveEdit() {
+            const appId = document.getElementById('editAppId').value;
+            const method = document.getElementById('editMethod').value;
+            const result = document.getElementById('editResult').value;
+            const date = document.getElementById('editDate').value;
+            const star = document.getElementById('editStar').value;
+
+            try {
+                const res = await fetch(`/api/surgery/save`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + localStorage.getItem('adminToken')
+                    },
+                    body: JSON.stringify({
+                        appId, surgeryMethod: method, surgeryDate: date,
+                        result1Month: result, satisfaction: star
+                    })
+                });
+                const r = await res.json();
+                if (r.success) {
+
+                    const item = allData.find(x => x.AppID == appId);
+
+                    if (item) {
+                        item.SurgeryMethod = method;
+                        item.Result1Month = result;
+                        item.SurgeryDate = date;
+                        item.Satisfaction = parseInt(star);
+                    }
+
+                    closeModal('editModal');
+
+                    renderPage(currentPage);
+
+                    showToast('수정 완료!');
+                } else { alert('저장 실패'); }
+            } catch (err) {
+                console.error(err); alert('서버 오류');
+            }
+        }
+
+        /* ── 상세 모달 표시용 헬퍼 ── */
+        const SURGERY_LABEL = {
+            'SMILE': '스마일 / 스마일 PRO',
+            'LASIK/LASEK': '라식 / 라섹',
+            'ICL/KPL': '렌즈 삽입술 (ICL/KPL)',
+            'Viva': '노안수술 (VIVA ICL)',
+            'CATARACT': '백내장 수술',
+            'Custom': '눈에 맞는 수술'
+        };
+
+        /* 렌즈 착용 정보 + 해제 기간 */
+        function lensLabel(lens, lensPeriod) {
+            if (!lens) return '-';
+            if (lens === '미착용') return '미착용';
+            return lensPeriod ? `${lens} (해제 ${lensPeriod})` : lens;
+        }
+
+        /* 당일 수술 희망 여부 */
+        function onedayLabel(v) {
+            if (v === 'Y') return '희망';
+            if (v === 'N') return '미희망';
+            return '-';
+        }
+
+        /* 희망 수술 코드 → 표시명 */
+        function surgeryPrefLabel(code) {
+            if (!code) return '-';
+            return SURGERY_LABEL[code] || code;
+        }
+
+        /* 예약 전이면 예약 관련 항목이 비어 있음 */
+        function reservedVal(item, value) {
+            if (!item.ReservationCompleted) return '<span style="color:#aab;">예약 전</span>';
+            return value;
+        }
+
+        /* ── 상세 모달 ── */
+        function showDetail(item) {
+            document.getElementById('detailBody').innerHTML = `
+                      <div class="detail-row"><div class="detail-label">환자명</div><div class="detail-val">${inflowBadge(item.CustomerType)} <span style="margin-left:4px;">${esc(item.PatientName)}</span></div></div>
+                      <div class="detail-row"><div class="detail-label">연락처</div><div class="detail-val">${esc(item.PatientPhone || '-')}</div></div>
+                      <div class="detail-row"><div class="detail-label">렌즈정보</div><div class="detail-val">${reservedVal(item, esc(lensLabel(item.IsLensWorn, item.LensOffPeriod)))}</div></div>
+                      <div class="detail-row"><div class="detail-label">질환/약</div><div class="detail-val">${reservedVal(item, esc(item.MedicalHistory || '없음'))}</div></div>
+                      <div class="detail-row"><div class="detail-label">당일 수술 여부</div><div class="detail-val">${reservedVal(item, esc(onedayLabel(item.SameDaySurgery)))}</div></div>
+
+                      <div class="detail-row"><div class="detail-label">소개관계</div><div class="detail-val">${esc(item.Relationship || '-')}</div></div>
+                      <div class="detail-row"><div class="detail-label">희망의료진</div><div class="detail-val">${esc(item.DesiredStaff || '-')}</div></div>
+                      <div class="detail-row"><div class="detail-label">희망수술</div><div class="detail-val">${reservedVal(item, esc(surgeryPrefLabel(item.PrefSurgery)))}</div></div>
+                      <div class="detail-row"><div class="detail-label">희망예약일</div><div class="detail-val">${reservedVal(item, esc(item.PrefResDate ? item.PrefResDate.split('T')[0] : '-'))}</div></div>
+                      <div class="detail-row"><div class="detail-label">수술방법</div><div class="detail-val">${esc(item.SurgeryMethod || '-')}</div></div>
+
+                      <div class="detail-row"><div class="detail-label">수술일자</div><div class="detail-val">${esc(item.SurgeryDate ? item.SurgeryDate.split('T')[0] : '-')}</div></div>
+                      <div class="detail-row"><div class="detail-label">1개월 후 결과</div><div class="detail-val">${esc(item.Result1Month || '-')}</div></div>
+                      <div class="detail-row"><div class="detail-label">만족도</div><div class="detail-val">${'★'.repeat(Math.max(0, Math.min(5, parseInt(item.Satisfaction) || 0)))}${'☆'.repeat(5 - Math.max(0, Math.min(5, parseInt(item.Satisfaction) || 0)))}</div></div>
+                      <div class="detail-row"><div class="detail-label">상태</div><div class="detail-val">${statusBadge(item.Status)}</div></div>
+                      <div class="detail-row"><div class="detail-label">등록일</div><div class="detail-val">${esc(item.RegDate ? item.RegDate.split('T')[0] : '-')}</div></div>
+                    `;
+            document.getElementById('detailModal').classList.add('open');
+        }
+
+        /* 상태 뱃지 (접수대기 → 예약신청완료 → 수술완료) */
+        function statusBadge(status) {
+            if (!status) return '-';
+            const color = {
+                '접수대기': '#8a8f98',
+                '예약신청완료': '#2a7be4',
+                '수술완료': '#1e6b4f'
+            }[status] || '#8a8f98';
+            return `<span style="display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;color:#fff;background:${color};">${esc(status)}</span>`;
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        /* ── 로그아웃 ── */
+        function logout() {
+            localStorage.removeItem('adminToken');
+            localStorage.removeItem('adminName');
+            localStorage.removeItem('adminDept');
+            location.href = '/admin/admin-login.html';
+        }
+
+        /* ── 토스트 알림 ── */
+        function showToast(msg) {
+            const oldToast = document.getElementById('globalToast');
+            if (oldToast) oldToast.remove();
+            const toast = document.createElement('div');
+            toast.id = 'globalToast';
+            toast.innerText = msg;
+            Object.assign(toast.style, {
+                position: 'fixed', bottom: '28px', right: '28px',
+                background: '#222', color: '#fff',
+                padding: '12px 20px', borderRadius: '8px',
+                fontSize: '13px', zIndex: '9999',
+                boxShadow: '0 4px 20px rgba(0,0,0,0.2)',
+                transition: 'opacity 0.3s'
+            });
+            document.body.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; }, 1800);
+            setTimeout(() => { toast.remove(); }, 2200);
+        }
+
+        /* 모달 외부 클릭 닫기 */
+        document.addEventListener('click', e => {
+            ['detailModal', 'editModal'].forEach(id => {
+                const modal = document.getElementById(id);
+                if (e.target === modal) closeModal(id);
+            });
+        });
+
+    </script>
+    <!-- ── 삭제 확인 모달 ── -->
+    <div id="deleteModal" style="display:none;position:fixed;inset:0;background:rgba(15,27,46,.55);z-index:9999;align-items:center;justify-content:center;">
+        <div style="background:#fff;border-radius:16px;padding:28px 26px;width:380px;max-width:90%;box-shadow:0 20px 60px rgba(0,0,0,.3);">
+            <div style="font-size:18px;font-weight:800;color:#0f1b2d;margin-bottom:8px;">🗑️ 신청 삭제</div>
+            <div id="delTarget" style="font-size:14px;color:#e5484d;font-weight:700;background:#fdeceb;border-radius:9px;padding:11px 14px;margin-bottom:6px;"></div>
+            <div style="font-size:12.5px;color:#8590a2;line-height:1.6;margin-bottom:18px;">
+                예약 상세·수술 기록까지 함께 삭제되며 <b>되돌릴 수 없습니다.</b><br>본인 확인을 위해 관리자 아이디와 비밀번호를 입력하세요.
+            </div>
+            <input id="delLoginId" placeholder="관리자 아이디" autocomplete="off" name="del_no_autofill_id" readonly onfocus="this.removeAttribute('readonly')"
+                   style="width:100%;height:44px;border:1.5px solid #e7ebf1;border-radius:9px;padding:0 13px;font-size:14px;margin-bottom:10px;box-sizing:border-box;">
+            <input id="delPassword" type="password" placeholder="비밀번호" autocomplete="new-password" name="del_no_autofill_pw" readonly onfocus="this.removeAttribute('readonly')"
+                   style="width:100%;height:44px;border:1.5px solid #e7ebf1;border-radius:9px;padding:0 13px;font-size:14px;margin-bottom:18px;box-sizing:border-box;">
+            <div style="display:flex;gap:10px;">
+                <button onclick="closeDeleteModal()"
+                        style="flex:1;height:46px;border:1.5px solid #e7ebf1;background:#fff;border-radius:10px;font-size:14px;font-weight:700;color:#5a6676;cursor:pointer;">
+                    취소
+                </button>
+                <button id="delConfirmBtn" onclick="confirmDelete()"
+                        style="flex:1;height:46px;border:none;background:#e5484d;color:#fff;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;">
+                    삭제
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let _delAppId = null;
+        function openDeleteModal(appId, patientName) {
+            _delAppId = appId;
+            document.getElementById('delTarget').innerText = (patientName || '(이름없음)') + ' (#' + appId + ')';
+            document.getElementById('delLoginId').value = '';
+            document.getElementById('delPassword').value = '';
+            document.getElementById('deleteModal').style.display = 'flex';
+            setTimeout(function () { document.getElementById('delLoginId').focus(); }, 50);
+        }
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').style.display = 'none';
+            _delAppId = null;
+        }
+        async function confirmDelete() {
+            const loginId = document.getElementById('delLoginId').value.trim();
+            const password = document.getElementById('delPassword').value;
+            if (!loginId || !password) { alert('관리자 아이디와 비밀번호를 입력하세요.'); return; }
+            if (!_delAppId) return;
+
+            const btn = document.getElementById('delConfirmBtn');
+            btn.disabled = true; btn.innerText = '삭제 중…';
+            try {
+                const res = await fetch('/api/admin/referrals/' + _delAppId + '/delete', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + localStorage.getItem('adminToken')
+                    },
+                    body: JSON.stringify({ loginId: loginId, password: password })
+                });
+                const result = await res.json();
+                if (result.success) {
+                    alert(result.message || '삭제되었습니다.');
+                    closeDeleteModal();
+                    if (typeof loadList === 'function') loadList();
+                    else location.reload();
+                } else {
+                    alert(result.message || '삭제에 실패했습니다.');
+                    btn.disabled = false; btn.innerText = '삭제';
+                }
+            } catch (e) {
+                alert('서버 연결에 실패했습니다.');
+                btn.disabled = false; btn.innerText = '삭제';
+            }
+        }
+    </script>
+    <!-- ── 환자 정보 수정 모달 ── -->
+    <div id="patientModal" style="display:none;position:fixed;inset:0;background:rgba(15,27,46,.55);z-index:9998;align-items:center;justify-content:center;">
+        <div style="background:#fff;border-radius:16px;padding:28px 26px;width:400px;max-width:90%;box-shadow:0 20px 60px rgba(0,0,0,.3);">
+            <div style="font-size:18px;font-weight:800;color:#0f1b2d;margin-bottom:6px;">👤 환자 정보 수정</div>
+            <div style="font-size:12.5px;color:#8590a2;line-height:1.6;margin-bottom:18px;">
+                보호자가 대신 신청하며 본인 정보를 입력한 경우 등, 환자 이름·연락처를 정정합니다.
+            </div>
+            <label style="display:block;font-size:12.5px;font-weight:600;color:#3c4757;margin-bottom:6px;">환자 성함</label>
+            <input id="ptName" placeholder="환자 성함" autocomplete="off"
+                   style="width:100%;height:44px;border:1.5px solid #e7ebf1;border-radius:9px;padding:0 13px;font-size:14px;margin-bottom:14px;box-sizing:border-box;">
+            <label style="display:block;font-size:12.5px;font-weight:600;color:#3c4757;margin-bottom:6px;">연락처</label>
+            <input id="ptPhone" placeholder="010-0000-0000" autocomplete="off" maxlength="13"
+                   oninput="this.value=this.value.replace(/[^0-9]/g,'').replace(/(\d{3})(\d{4})(\d{1,4})/,'$1-$2-$3').replace(/(\d{3})(\d{1,4})$/,'$1-$2').slice(0,13)"
+                   style="width:100%;height:44px;border:1.5px solid #e7ebf1;border-radius:9px;padding:0 13px;font-size:14px;margin-bottom:20px;box-sizing:border-box;">
+            <div style="display:flex;gap:10px;">
+                <button onclick="closePatientModal()"
+                        style="flex:1;height:46px;border:1.5px solid #e7ebf1;background:#fff;border-radius:10px;font-size:14px;font-weight:700;color:#5a6676;cursor:pointer;">
+                    취소
+                </button>
+                <button id="ptSaveBtn" onclick="savePatient()"
+                        style="flex:1;height:46px;border:none;background:#2a7be4;color:#fff;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;">
+                    저장
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── 문자 재발송 선택 팝업 ── -->
+    <div id="smsAskModal" style="display:none;position:fixed;inset:0;background:rgba(15,27,46,.55);z-index:9999;align-items:center;justify-content:center;">
+        <div style="background:#fff;border-radius:16px;padding:28px 26px;width:380px;max-width:90%;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center;">
+            <div style="font-size:30px;margin-bottom:10px;">📩</div>
+            <div style="font-size:16px;font-weight:800;color:#0f1b2d;margin-bottom:8px;">예약정보 입력 문자를 다시 보낼까요?</div>
+            <div style="font-size:13px;color:#5a6676;line-height:1.6;margin-bottom:20px;">
+                수정된 연락처로 예약정보 입력 페이지 링크 문자를 발송합니다.
+            </div>
+            <div style="display:flex;gap:10px;">
+                <button onclick="finishPatient(false)"
+                        style="flex:1;height:46px;border:1.5px solid #e7ebf1;background:#fff;border-radius:10px;font-size:14px;font-weight:700;color:#5a6676;cursor:pointer;">
+                    안 보냄
+                </button>
+                <button id="smsSendBtn" onclick="finishPatient(true)"
+                        style="flex:1;height:46px;border:none;background:#2fa3a4;color:#fff;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;">
+                    보내기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let _ptAppId = null;
+        function openPatientModal(appId, name, phone) {
+            _ptAppId = appId;
+            document.getElementById('ptName').value = name || '';
+            document.getElementById('ptPhone').value = phone || '';
+            document.getElementById('patientModal').style.display = 'flex';
+        }
+        function closePatientModal() {
+            document.getElementById('patientModal').style.display = 'none';
+            _ptAppId = null;
+        }
+        // 저장 버튼 → 값 검증 후 문자 발송 여부 팝업으로
+        let _ptPending = null;
+        function savePatient() {
+            const name = document.getElementById('ptName').value.trim();
+            const phone = document.getElementById('ptPhone').value.trim();
+            if (!name || !phone) { alert('이름과 연락처를 모두 입력해주세요.'); return; }
+            _ptPending = { appId: _ptAppId, name: name, phone: phone };
+            document.getElementById('patientModal').style.display = 'none';
+            document.getElementById('smsAskModal').style.display = 'flex';
+        }
+        // 문자 발송 여부 선택 → 실제 저장 요청
+        async function finishPatient(sendSms) {
+            if (!_ptPending) return;
+            const btn = document.getElementById('smsSendBtn');
+            const p = _ptPending;
+            if (sendSms) { btn.disabled = true; btn.innerText = '발송 중…'; }
+            try {
+                const res = await fetch('/api/admin/referrals/' + p.appId + '/patient', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + localStorage.getItem('adminToken')
+                    },
+                    body: JSON.stringify({ patientName: p.name, patientPhone: p.phone, sendSms: sendSms })
+                });
+                const result = await res.json();
+                if (result.success) {
+                    let msg = '환자 정보가 수정되었습니다.';
+                    if (sendSms) {
+                        if (result.smsResult === 'sent') msg += '\n예약정보 입력 문자를 발송했습니다.';
+                        else if (result.smsResult === 'fail') msg += '\n(문자 발송에 실패했습니다. 잠시 후 다시 시도해주세요.)';
+                        else if (result.smsResult === 'no_token') msg += '\n(예약 링크가 없어 문자를 보내지 못했습니다.)';
+                    }
+                    alert(msg);
+                    closeSmsAsk();
+                    if (typeof loadList === 'function') loadList(); else location.reload();
+                } else {
+                    alert(result.message || '수정에 실패했습니다.');
+                    btn.disabled = false; btn.innerText = '보내기';
+                }
+            } catch (e) {
+                alert('서버 연결에 실패했습니다.');
+                btn.disabled = false; btn.innerText = '보내기';
+            }
+        }
+        function closeSmsAsk() {
+            document.getElementById('smsAskModal').style.display = 'none';
+            document.getElementById('smsSendBtn').disabled = false;
+            document.getElementById('smsSendBtn').innerText = '보내기';
+            _ptPending = null; _ptAppId = null;
+        }
+    </script>
+</body>
+</html>

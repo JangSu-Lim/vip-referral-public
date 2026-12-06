@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>소개자 현황 대시보드 | 샘플 안과</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --blue: #2a7be4;
+            --blue-light: #e8f1fd;
+            --blue-dark: #1a5fbf;
+            --bg: #f4f7fb;
+            --white: #ffffff;
+            --border: #eaedf2;
+            --text: #1a1a2e;
+            --text-sub: #777;
+            --text-muted: #bbb;
+            --red: #e84040;
+            --sidebar-w: 220px;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ── 사이드바 ── */
+        .sidebar {
+            width: var(--sidebar-w);
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .sidebar-logo {
+            cursor: pointer;
+            height: 56px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .logo-text {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--blue);
+        }
+
+        .menu-label {
+            font-size: 11px;
+            color: #bbb;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            padding: 18px 20px 8px;
+        }
+
+        .menu {
+            list-style: none;
+            padding: 0 12px;
+            flex: 1;
+        }
+
+            .menu li {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 11px 12px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 14px;
+                font-weight: 500;
+                color: #555;
+                margin-bottom: 2px;
+                transition: background 0.15s;
+            }
+
+                .menu li:hover {
+                    background: var(--bg);
+                }
+
+                .menu li.active {
+                    background: var(--blue-light);
+                    color: var(--blue);
+                    font-weight: 700;
+                }
+
+                .menu li .icon {
+                    font-size: 15px;
+                    width: 18px;
+                    text-align: center;
+                }
+
+        .sidebar-bottom {
+            padding: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+            .sidebar-bottom li {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 10px 12px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 13px;
+                color: #777;
+                list-style: none;
+                transition: background 0.15s;
+                margin-bottom: 4px;
+            }
+
+                .sidebar-bottom li:hover {
+                    background: var(--bg);
+                }
+
+        /* ── 햄버거 버튼 / 오버레이 (모바일 전용) ── */
+        .menu-toggle {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: none;
+            border: none;
+            font-size: 22px;
+            color: var(--blue);
+            cursor: pointer;
+            padding: 4px 6px;
+            line-height: 1;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 99;
+        }
+
+        /* ── 메인 ── */
+        .main {
+            margin-left: var(--sidebar-w);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── 탑바 ── */
+        .topbar {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            padding: 0 28px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .topbar-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--blue);
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .topbar-contact {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+        }
+
+        .topbar-help {
+            color: var(--blue);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* ── 콘텐츠 ── */
+        .content-wrap {
+            padding: 32px 28px 60px;
+        }
+
+        /* ── 페이지 헤더 ── */
+        .page-header {
+            margin-bottom: 24px;
+        }
+
+            .page-header h1 {
+                font-size: 22px;
+                font-weight: 700;
+                margin-bottom: 6px;
+            }
+
+            .page-header p {
+                font-size: 13px;
+                color: var(--text-sub);
+            }
+
+        /* ── 검색 바 ── */
+        .search-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .search-input-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 240px;
+        }
+
+            .search-input-wrap .s-icon {
+                position: absolute;
+                left: 13px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: #aaa;
+                font-size: 14px;
+                pointer-events: none;
+            }
+
+            .search-input-wrap input {
+                width: 100%;
+                height: 42px;
+                border: 1px solid var(--border);
+                border-radius: 9px;
+                padding: 0 14px 0 36px;
+                font-size: 13px;
+                font-family: inherit;
+                outline: none;
+                background: var(--white);
+                transition: border-color 0.15s, box-shadow 0.15s;
+            }
+
+                .search-input-wrap input:focus {
+                    border-color: var(--blue);
+                    box-shadow: 0 0 0 3px rgba(42,123,228,0.1);
+                }
+
+                .search-input-wrap input::placeholder {
+                    color: var(--text-muted);
+                }
+
+        /* ── 기간 버튼 (드롭다운 트리거) ── */
+        .period-wrap {
+            position: relative;
+        }
+
+        .period-btn {
+            height: 42px;
+            padding: 0 16px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--white);
+            font-size: 13px;
+            font-family: inherit;
+            cursor: pointer;
+            color: #444;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            transition: background 0.12s;
+            user-select: none;
+        }
+
+            .period-btn:hover {
+                background: var(--bg);
+            }
+
+            .period-btn.active {
+                border-color: var(--blue);
+                color: var(--blue);
+                background: var(--blue-light);
+            }
+
+        /* ── 기간 드롭다운 패널 ── */
+        .period-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            width: 320px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+            padding: 18px;
+            z-index: 200;
+        }
+
+            .period-panel.open {
+                display: block;
+            }
+
+        .period-panel-title {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 14px;
+            color: var(--text);
+        }
+
+        /* 빠른 선택 버튼 */
+        .quick-btns {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .quick-btn {
+            height: 32px;
+            padding: 0 12px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: var(--white);
+            font-size: 12px;
+            font-family: inherit;
+            cursor: pointer;
+            color: #555;
+            transition: background 0.12s, border-color 0.12s;
+            white-space: nowrap;
+        }
+
+            .quick-btn:hover {
+                background: var(--bg);
+            }
+
+            .quick-btn.selected {
+                background: var(--blue);
+                color: white;
+                border-color: var(--blue);
+                font-weight: 600;
+            }
+
+        /* 날짜 직접 입력 */
+        .date-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .date-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+            .date-group label {
+                font-size: 11px;
+                font-weight: 600;
+                color: var(--text-sub);
+            }
+
+            .date-group input[type="date"] {
+                height: 38px;
+                width: 100%;
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                padding: 0 10px;
+                font-size: 13px;
+                font-family: inherit;
+                outline: none;
+                cursor: pointer;
+                transition: border-color 0.15s;
+            }
+
+                .date-group input[type="date"]:focus {
+                    border-color: var(--blue);
+                }
+
+        /* 선택된 기간 표시 */
+        .period-display {
+            background: var(--blue-light);
+            border-radius: 7px;
+            padding: 8px 12px;
+            font-size: 12px;
+            color: var(--blue);
+            font-weight: 600;
+            margin-bottom: 14px;
+            text-align: center;
+            min-height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 패널 버튼 */
+        .panel-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .panel-apply {
+            flex: 1;
+            height: 36px;
+            background: var(--blue);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+            .panel-apply:hover {
+                background: var(--blue-dark);
+            }
+
+        .panel-reset {
+            height: 36px;
+            padding: 0 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--white);
+            font-size: 13px;
+            font-family: inherit;
+            cursor: pointer;
+            color: #666;
+            transition: background 0.12s;
+        }
+
+            .panel-reset:hover {
+                background: var(--bg);
+            }
+
+        /* ── 결과 select ── */
+        .result-select {
+            height: 42px;
+            padding: 0 32px 0 14px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--white);
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+            cursor: pointer;
+            color: #444;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' stroke='%23aaa' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 11px center;
+        }
+
+        .reset-btn {
+            height: 42px;
+            padding: 0 14px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--white);
+            font-size: 13px;
+            font-family: inherit;
+            cursor: pointer;
+            color: #666;
+            white-space: nowrap;
+            transition: background 0.12s;
+        }
+
+            .reset-btn:hover {
+                background: var(--bg);
+            }
+
+        .search-btn {
+            height: 42px;
+            padding: 0 20px;
+            border: none;
+            border-radius: 9px;
+            background: var(--blue);
+            color: white;
+            font-size: 13px;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.15s;
+        }
+
+            .search-btn:hover {
+                background: var(--blue-dark);
+            }
+
+        /* ── 통계 카드 ── */
+        .stat-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-sub);
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.02em;
+        }
+
+            .stat-value.blue {
+                color: var(--blue);
+            }
+
+        /* ── 테이블 카드 ── */
+        .table-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            margin-bottom: 16px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead tr {
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            padding: 13px 18px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #555;
+            text-align: left;
+            background: var(--white);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 15px 18px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr {
+            transition: background 0.1s;
+            cursor: pointer;
+        }
+
+            tbody tr:hover {
+                background: #fafcff;
+            }
+
+        /* 1개월 후 결과 배지 */
+        .result-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .result-normal {
+            background: #eaf6ee;
+            color: #28a745;
+        }
+
+        .result-care {
+            background: #fdecea;
+            color: var(--red);
+        }
+
+        /* 별점 */
+        .star-wrap {
+            display: flex;
+            gap: 2px;
+        }
+
+        .star {
+            font-size: 16px;
+            color: #ddd;
+        }
+
+            .star.filled {
+                color: #fbbf24;
+            }
+
+        /* ── 페이지네이션 ── */
+        .pagination-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 18px;
+            border-top: 1px solid var(--border);
+        }
+
+        .page-info {
+            font-size: 13px;
+            color: var(--text-sub);
+        }
+
+        .pagination {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .page-btn {
+            min-width: 34px;
+            height: 34px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: var(--white);
+            font-size: 13px;
+            font-family: inherit;
+            cursor: pointer;
+            color: #555;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.12s;
+        }
+
+            .page-btn:hover {
+                background: var(--bg);
+            }
+
+            .page-btn.active {
+                background: var(--blue);
+                color: white;
+                border-color: var(--blue);
+                font-weight: 700;
+            }
+
+            .page-btn.nav {
+                padding: 0 12px;
+            }
+
+            .page-btn:disabled {
+                opacity: 0.4;
+                cursor: not-allowed;
+            }
+
+        /* ── 안내 박스 ── */
+        .info-box {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px 24px;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            margin-bottom: 16px;
+        }
+
+        .info-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--blue-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+
+        .info-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--blue);
+            margin-bottom: 4px;
+        }
+
+        .info-desc {
+            font-size: 13px;
+            color: var(--text-sub);
+        }
+
+        /* ── 빈 상태 ── */
+        .empty-row td {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        /* ── 푸터 ── */
+        .footer {
+            border-top: 1px solid var(--border);
+            padding: 16px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #aaa;
+            background: var(--white);
+            width: calc(100% - 56px);
+            margin: 0 auto;
+            border-radius: 0 0 12px 12px;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 16px;
+        }
+
+            .footer-links a {
+                color: #aaa;
+                text-decoration: none;
+            }
+
+                .footer-links a:hover {
+                    color: #666;
+                }
+
+        .new-badge {
+            display: inline-block;
+            margin-left: 6px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            background: #ffeaea;
+            color: #e84040;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .sidebar-logo,
+        .topbar-logo {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        /* ========================================================= */
+        /* ──────────────── 반응형 (모바일/태블릿) ──────────────── */
+        /* ========================================================= */
+
+        /* 태블릿: 통계 카드 살짝 좁힐 여지, 검색바 줄바꿈 허용 (기존 flex-wrap 유지) */
+        @media (max-width: 900px) {
+            .stat-value {
+                font-size: 24px;
+            }
+        }
+
+        /* 모바일: 사이드바 드로어 + 검색바 세로 + 통계 1열 + 표 카드형 */
+        @media (max-width: 768px) {
+
+            /* 햄버거 버튼 노출 */
+            .menu-toggle {
+                display: inline-flex;
+            }
+
+            /* 사이드바: 평소엔 화면 밖, .open 시 슬라이드 인 */
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.25s ease;
+                box-shadow: 2px 0 16px rgba(0,0,0,0.12);
+            }
+
+                .sidebar.open {
+                    transform: translateX(0);
+                }
+
+            .sidebar-overlay.show {
+                display: block;
+            }
+
+            /* 본문 전체 폭 */
+            .main {
+                margin-left: 0;
+            }
+
+            /* 상단바: 여백 축소, 긴 연락처 텍스트는 숨김(도움말 유지) */
+            .topbar {
+                padding: 0 14px;
+            }
+
+            .topbar-right {
+                gap: 12px;
+            }
+
+            .topbar-contact {
+                display: none;
+            }
+
+            /* 콘텐츠 여백 축소 */
+            .content-wrap {
+                padding: 20px 14px 48px;
+            }
+
+            .page-header h1 {
+                font-size: 20px;
+            }
+
+            /* 검색 바: 세로 정렬 + 전부 풀폭 */
+            .search-bar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+            }
+
+                .search-bar > * {
+                    width: 100%;
+                }
+
+            .search-input-wrap {
+                min-width: 0;
+            }
+
+            .period-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .result-select {
+                width: 100%;
+            }
+
+            /* iOS 입력 시 자동 확대 방지 */
+            .search-input-wrap input,
+            .result-select,
+            .date-group input[type="date"] {
+                font-size: 16px;
+            }
+
+            /* 기간 드롭다운: 화면 밖으로 안 나가게 */
+            .period-panel {
+                width: min(320px, calc(100vw - 32px));
+            }
+
+            /* 통계 카드: 1열 */
+            .stat-cards {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 16px 20px;
+            }
+
+            .stat-value {
+                font-size: 26px;
+            }
+
+            /* ── 표 → 카드형 전환 ── */
+            .table-wrap {
+                overflow-x: visible;
+            }
+
+            table, tbody, tr, td {
+                display: block;
+                width: 100%;
+            }
+
+            thead {
+                display: none;
+            }
+
+            tbody tr {
+                border: 1px solid var(--border);
+                border-radius: 12px;
+                margin: 12px;
+                background: var(--white);
+                box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+            }
+
+                tbody tr:hover {
+                    background: var(--white);
+                }
+
+            td {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 12px;
+                padding: 11px 16px;
+                border-bottom: 1px solid #f3f5f8;
+                font-size: 14px;
+                text-align: right;
+            }
+
+            tbody tr td:last-child {
+                border-bottom: none;
+            }
+
+            /* 각 셀 왼쪽에 항목 라벨 표시 (JS에서 data-label 주입) */
+            td::before {
+                content: attr(data-label);
+                font-size: 12px;
+                font-weight: 600;
+                color: var(--text-sub);
+                text-align: left;
+                flex-shrink: 0;
+            }
+
+            /* 만족도 별점은 오른쪽 정렬 유지 */
+            td .star-wrap {
+                justify-content: flex-end;
+            }
+
+            /* 빈 상태 행은 카드 라벨 없이 가운데 정렬 */
+            .empty-row td {
+                display: block;
+                text-align: center;
+                padding: 36px 16px;
+            }
+
+                .empty-row td::before {
+                    content: none;
+                }
+
+            /* 페이지네이션 세로 정렬 */
+            .pagination-wrap {
+                flex-direction: column;
+                gap: 10px;
+                align-items: stretch;
+            }
+
+            .page-info {
+                text-align: center;
+            }
+
+            .pagination {
+                justify-content: center;
+            }
+
+            /* 푸터 세로 정렬 */
+            .footer {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+                width: 100%;
+                margin: 0;
+                border-radius: 0;
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="layout">
+
+        <!-- ── 사이드바 ── -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo" id="sidebarLogo">
+                <img src="/images/logo.png" class="logo-image" alt="샘플 안과 로고">
+            </div>
+
+            <div class="menu-label">MENU</div>
+
+            <ul class="menu">
+                <li onclick="location.href='/VIP/apply.html'">
+                    <span class="icon">📅</span> 예약 신청
+                </li>
+                <li class="active">
+                    <span class="icon">📋</span> 소개자 현황
+                </li>
+            </ul>
+
+            <ul class="sidebar-bottom">
+                <li onclick="logout()">
+                    <span class="icon">↩️</span> 로그아웃
+                </li>
+            </ul>
+
+        </aside>
+
+        <!-- ── 모바일 오버레이 ── -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+        <!-- ── 메인 ── -->
+        <div class="main">
+
+            <!-- 탑바 -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="menu-toggle" onclick="toggleSidebar()" aria-label="메뉴 열기">☰</button>
+                    <div class="topbar-logo" id="topbarLogo"></div>
+                </div>
+                <div class="topbar-right">
+                    <div class="topbar-contact">📞 담당자 연락처: <strong>010-0000-0000</strong></div>
+                    <span class="topbar-help">도움말</span>
+                </div>
+            </header>
+
+            <!-- 콘텐츠 -->
+            <div class="content-wrap">
+
+                <!-- 페이지 헤더 -->
+                <div class="page-header">
+                    <h1>소개자 현황 대시보드</h1>
+                    <p>소개하신 환자분들의 수술 결과 및 사후 관리 상태를 한눈에 확인할 수 있습니다.</p>
+                </div>
+
+
+                <!-- 검색 바 -->
+                <div class="search-bar">
+
+                    <!-- 환자명 검색 -->
+                    <div class="search-input-wrap">
+                        <span class="s-icon">🔍</span>
+                        <input type="text" id="searchKeyword"
+                               placeholder="환자 이름 또는 연락처 검색"
+                               onkeydown="if(event.key==='Enter') loadData()">
+                    </div>
+
+                    <!-- 기간 선택 드롭다운 -->
+                    <div class="period-wrap">
+                        <button class="period-btn" id="periodBtn" onclick="togglePanel()">
+                            📅 <span id="periodLabel">전체 기간</span> ▾
+                        </button>
+
+                        <div class="period-panel" id="periodPanel">
+                            <div class="period-panel-title">기간 선택</div>
+
+                            <!-- 빠른 선택 -->
+                            <div class="quick-btns">
+                                <button class="quick-btn" onclick="setQuick(7)">최근 7일</button>
+                                <button class="quick-btn" onclick="setQuick(30)">최근 30일</button>
+                                <button class="quick-btn" onclick="setQuick(90)">최근 90일</button>
+                                <button class="quick-btn" onclick="setQuick(180)">최근 6개월</button>
+                                <button class="quick-btn" onclick="setQuick(365)">최근 1년</button>
+                                <button class="quick-btn" onclick="setQuick(0)">전체</button>
+                            </div>
+
+                            <!-- 날짜 직접 입력 -->
+                            <div class="date-inputs">
+                                <div class="date-group">
+                                    <label>시작일</label>
+                                    <input type="date" id="dateFrom" onchange="onDateChange()">
+                                </div>
+                                <div class="date-group">
+                                    <label>종료일</label>
+                                    <input type="date" id="dateTo" onchange="onDateChange()">
+                                </div>
+                            </div>
+
+                            <!-- 선택된 기간 표시 -->
+                            <div class="period-display" id="periodDisplay">전체 기간</div>
+
+                            <div class="panel-btns">
+                                <button class="panel-apply" onclick="applyPeriod()">적용</button>
+                                <button class="panel-reset" onclick="resetPeriod()">초기화</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 결과 필터 -->
+                    <select class="result-select" id="resultFilter" onchange="loadData()">
+                        <option value="">모든 결과</option>
+                        <option value="우수 (시력 1.2)">우수 (시력 1.2)</option>
+                        <option value="우수 (시력 1.0)">우수 (시력 1.0)</option>
+                        <option value="경과 관찰 중">경과 관찰 중</option>
+                        <option value="불편">불편</option>
+                    </select>
+
+                    <button class="reset-btn" onclick="resetFilter()">필터 초기화</button>
+                    <button class="search-btn" onclick="loadData()">검색</button>
+
+                </div>
+
+                <!-- 통계 카드 -->
+                <div class="stat-cards">
+                    <div class="stat-card">
+                        <div class="stat-label">총 소개 환자</div>
+                        <div class="stat-value" id="totalCount">0명</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">이번 달 신규</div>
+                        <div class="stat-value blue" id="monthCount">0명</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">평균 만족도</div>
+                        <div class="stat-value" id="avgStar">0 ☆</div>
+                    </div>
+                </div>
+
+                <!-- 테이블 -->
+                <div class="table-card">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>환자 이름</th>
+                                    <th>연락처</th>
+                                    <th>수술 방법</th>
+                                    <th>수술 날짜</th>
+                                    <th>1개월 후 결과</th>
+                                    <th>만족도</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- 페이지네이션 -->
+                    <div class="pagination-wrap">
+                        <div class="page-info" id="pageInfo">총 0개 중 1 - 0개 표시 중</div>
+                        <div class="pagination" id="paginationArea"></div>
+                    </div>
+                </div>
+
+                <!-- 안내 박스 -->
+                <div class="info-box">
+                    <div class="info-icon">❓</div>
+                    <div>
+                        <div class="info-title">대시보드 활용 안내</div>
+                        <div class="info-desc">각 환자의 이름이나 수술 일자를 클릭하여 정렬할 수 있습니다.</div>
+                    </div>
+                </div>
+
+            </div><!-- /content-wrap -->
+
+            <footer class="footer">
+                <span>© 2026 샘플 안과. All rights reserved.</span>
+                <div class="footer-links">
+                    <a href="#">개인정보처리방침</a>
+                    <a href="#">이용약관</a>
+                    <a href="#">병원소개</a>
+                </div>
+            </footer>
+
+        </div><!-- /main -->
+    </div><!-- /layout -->
+
+
+    <script>
+        /* ⭐ XSS 방지: 화면에 넣는 사용자 입력값은 반드시 esc()로 감싼다
+           esc(v)    : HTML 본문/속성용 이스케이프
+           jsAttr(v) : onclick="fn('...')" 안의 문자열 인자용 (JS 이스케이프 후 HTML 이스케이프) */
+        function esc(v) {
+            return String(v == null ? '' : v)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function jsAttr(v) {
+            return esc(String(v == null ? '' : v)
+                .replace(/\\/g, '\\\\').replace(/'/g, "\\'")
+                .replace(/\r/g, '\\r').replace(/\n/g, '\\n'));
+        }
+
+        const PAGE_SIZE = 5;
+        let allData = [];
+        let currentPage = 1;
+
+        /* ── 기간 상태 ── */
+        let periodFrom = null; // Date 객체
+        let periodTo = null; // Date 객체
+
+        /* ══════════════════════════════
+           모바일 사이드바 토글
+        ══════════════════════════════ */
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('show');
+        }
+
+        /* ══════════════════════════════
+           기간 드롭다운 토글
+        ══════════════════════════════ */
+        function togglePanel() {
+            const panel = document.getElementById('periodPanel');
+            const btn = document.getElementById('periodBtn');
+            const open = panel.classList.toggle('open');
+            btn.classList.toggle('active', open);
+        }
+
+        /* 패널 외부 클릭 시 닫기 */
+        document.addEventListener('click', e => {
+            const wrap = document.querySelector('.period-wrap');
+            if (!wrap.contains(e.target)) {
+                document.getElementById('periodPanel').classList.remove('open');
+                document.getElementById('periodBtn').classList.remove('active');
+            }
+        });
+
+        /* ── 빠른 선택 ── */
+        function setQuick(days) {
+            /* 기존 선택 버튼 해제 */
+            document.querySelectorAll('.quick-btn').forEach(b => b.classList.remove('selected'));
+            event.target.classList.add('selected');
+
+            if (days === 0) {
+                /* 전체 */
+                periodFrom = null;
+                periodTo = null;
+                document.getElementById('dateFrom').value = '';
+                document.getElementById('dateTo').value = '';
+                document.getElementById('periodDisplay').innerText = '전체 기간';
+            } else {
+                const to = new Date();
+                const from = new Date();
+                from.setDate(from.getDate() - days);
+
+                periodFrom = from;
+                periodTo = to;
+
+                document.getElementById('dateFrom').value = toInputDate(from);
+                document.getElementById('dateTo').value = toInputDate(to);
+                updatePeriodDisplay();
+            }
+        }
+
+        /* ── 날짜 직접 입력 변경 ── */
+        function onDateChange() {
+            /* 빠른선택 버튼 해제 */
+            document.querySelectorAll('.quick-btn').forEach(b => b.classList.remove('selected'));
+
+            const from = document.getElementById('dateFrom').value;
+            const to = document.getElementById('dateTo').value;
+
+            periodFrom = from ? new Date(from) : null;
+            periodTo = to ? new Date(to) : null;
+
+            /* 종료일이 시작일보다 이전이면 자동 보정 */
+            if (periodFrom && periodTo && periodTo < periodFrom) {
+                periodTo = new Date(periodFrom);
+                document.getElementById('dateTo').value = toInputDate(periodTo);
+            }
+
+            updatePeriodDisplay();
+        }
+
+        /* ── 기간 표시 텍스트 업데이트 ── */
+        function updatePeriodDisplay() {
+            const from = document.getElementById('dateFrom').value;
+            const to = document.getElementById('dateTo').value;
+
+            if (from && to) {
+                document.getElementById('periodDisplay').innerText = `${from} ~ ${to}`;
+            } else if (from) {
+                document.getElementById('periodDisplay').innerText = `${from} 이후`;
+            } else if (to) {
+                document.getElementById('periodDisplay').innerText = `${to} 까지`;
+            } else {
+                document.getElementById('periodDisplay').innerText = '전체 기간';
+            }
+        }
+
+        /* ── 적용 버튼 ── */
+        function applyPeriod() {
+            const from = document.getElementById('dateFrom').value;
+            const to = document.getElementById('dateTo').value;
+
+            /* 버튼 라벨 업데이트 */
+            if (from || to) {
+                const label = from && to ? `${from} ~ ${to}`
+                    : from ? `${from} 이후`
+                        : `${to} 까지`;
+                document.getElementById('periodLabel').innerText = label;
+            } else {
+                document.getElementById('periodLabel').innerText = '전체 기간';
+            }
+
+            /* 패널 닫기 */
+            document.getElementById('periodPanel').classList.remove('open');
+            document.getElementById('periodBtn').classList.remove('active');
+
+            loadData();
+        }
+
+        /* ── 기간 초기화 ── */
+        function resetPeriod() {
+            periodFrom = null;
+            periodTo = null;
+            document.getElementById('dateFrom').value = '';
+            document.getElementById('dateTo').value = '';
+            document.getElementById('periodDisplay').innerText = '전체 기간';
+            document.getElementById('periodLabel').innerText = '전체 기간';
+            document.querySelectorAll('.quick-btn').forEach(b => b.classList.remove('selected'));
+        }
+
+        /* ── 날짜 → input[type=date] 형식 ── */
+        function toInputDate(d) {
+            return d.getFullYear() + '-' +
+                String(d.getMonth() + 1).padStart(2, '0') + '-' +
+                String(d.getDate()).padStart(2, '0');
+        }
+
+        /* ── 데이터 로드 ── */
+        async function loadData() {
+
+            const token = localStorage.getItem('token');
+
+            if (!token) {
+                alert('로그인이 필요합니다.');
+                location.href = '/VIP/list-login.html';
+                return;
+            }
+
+            try {
+                const keyword = document.getElementById('searchKeyword').value;
+                const result = document.getElementById('resultFilter').value;
+
+                const res = await fetch('/api/referrals', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+
+                // 토큰 만료/위조 시 서버가 401 → 로그인으로
+                if (res.status === 401) {
+                    localStorage.removeItem('token');
+                    alert('로그인이 필요합니다. 다시 로그인해주세요.');
+                    location.href = '/VIP/list-login.html';
+                    return;
+                }
+
+                const contentType = res.headers.get('Content-Type') || '';
+                if (!contentType.includes('application/json')) {
+                    throw new Error('서버가 응답하지 않습니다.');
+                }
+
+                const json = await res.json();
+                let data = json.data || [];
+
+                /* 수술 완료 환자만 */
+                data = data.filter(x => x.SurgeryMethod);
+
+                /* ✅ 기간 필터 — 여기가 빠져있었음 */
+                if (periodFrom || periodTo) {
+                    data = data.filter(x => {
+                        if (!x.SurgeryDate) return false;
+                        const d = new Date(x.SurgeryDate);
+
+                        const toEnd = periodTo ? new Date(periodTo) : null;
+                        if (toEnd) toEnd.setHours(23, 59, 59, 999);
+
+                        if (periodFrom && d < periodFrom) return false;
+                        if (toEnd && d > toEnd) return false;
+                        return true;
+                    });
+                }
+
+                /* 키워드 필터 */
+                if (keyword) {
+                    data = data.filter(x =>
+                        (x.PatientName || '').includes(keyword) ||
+                        (x.PatientPhone || '').includes(keyword)
+                    );
+                }
+
+                /* 결과 필터 */
+                if (result) {
+                    data = data.filter(x => (x.Result1Month || '').includes(result));
+                }
+
+                allData = data;
+                currentPage = 1;
+
+                updateStats(data);
+                renderPage(currentPage);
+
+            } catch (err) {
+                console.error(err);
+                renderEmpty('데이터를 불러올 수 없습니다.');
+            }
+        }
+
+        /* ── 통계 업데이트 ── */
+        function updateStats(data) {
+
+            // 실제 수술 완료 건수
+            const surgeryCount =
+                data.filter(x => x.SurgeryMethod).length;
+
+            document.getElementById('totalCount').innerText =
+                surgeryCount + '명';
+
+            const now = new Date();
+            const month = data.filter(x => {
+                if (!x.RegDate) return false;
+                const d = new Date(x.RegDate);
+                return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+            }).length;
+            document.getElementById('monthCount').innerText = month + '명';
+
+            const withStar = data.filter(x => x.Satisfaction > 0);
+            const avg = withStar.length
+                ? (withStar.reduce((s, x) => s + x.Satisfaction, 0) / withStar.length).toFixed(1)
+                : '0.0';
+            document.getElementById('avgStar').innerText = avg + ' ☆';
+        }
+
+        /* ── 페이지 렌더 ── */
+        function renderPage(page) {
+            currentPage = page;
+            const total = allData.length;
+            const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+            const start = (page - 1) * PAGE_SIZE;
+            const items = allData.slice(start, start + PAGE_SIZE);
+            const end = start + items.length;
+
+            document.getElementById('pageInfo').innerText =
+                `총 ${total}개 중 ${total ? start + 1 : 0} - ${end}개 표시 중`;
+
+            renderTable(items);
+            renderPagination(page, pages);
+        }
+
+        /* ── 테이블 렌더 ── */
+        function renderTable(items) {
+            const body = document.getElementById('tableBody');
+
+            if (!items.length) {
+                body.innerHTML = `<tr class="empty-row"><td colspan="6">조회된 데이터가 없습니다.</td></tr>`;
+                return;
+            }
+
+            body.innerHTML = items.map(item => {
+
+                const isNew =
+                    item.SurgeryDate &&
+                    (new Date() - new Date(item.SurgeryDate))
+                    < (1000 * 60 * 60 * 24 * 7);
+
+                return `
+            <tr>
+              <td data-label="환자 이름">
+                <span><strong>${esc(item.PatientName || '-')}</strong>
+                ${isNew ? '<span class="new-badge">NEW</span>' : ''}</span>
+              </td>
+
+              <td data-label="연락처" style="color:var(--text-sub);">
+                ${esc(item.PatientPhone || '-')}
+              </td>
+
+              <td data-label="수술 방법">${esc(item.SurgeryMethod || '-')}</td>
+
+              <td data-label="수술 날짜">
+                ${esc(item.SurgeryDate
+                    ? item.SurgeryDate.split('T')[0]
+                    : '-')}
+              </td>
+
+              <td data-label="1개월 후 결과">${resultBadge(item.Result1Month)}</td>
+
+              <td data-label="만족도">${starHtml(item.Satisfaction || 0)}</td>
+            </tr>
+          `;
+
+            }).join('');
+        }
+
+        function resultBadge(val) {
+            if (!val) return '<span style="color:var(--text-muted);font-size:12px;">-</span>';
+            const isCare = val.includes('관리') || val.includes('불편') || val.includes('주의');
+            const cls = isCare ? 'result-care' : 'result-normal';
+            const icon = isCare ? 'ⓘ' : 'ⓘ';
+            return `<span class="result-badge ${cls}">${icon} ${esc(val)}</span>`;
+        }
+
+        function maskName(name) {
+
+            if (!name) return '-';
+
+            if (name.length <= 1) {
+                return name;
+            }
+
+            return name[0] + '*' + name.slice(2);
+
+        }
+
+        function maskPhone(phone) {
+
+            if (!phone) return '-';
+
+            return phone.replace(
+                /(\d{3})-(\d{4})-(\d{4})/,
+                '$1-****-$3'
+            );
+
+        }
+
+        function starHtml(n) {
+
+            return '<div class="star-wrap">' +
+                [1, 2, 3, 4, 5]
+                    .map(i =>
+                        `<span class="star ${i <= n ? 'filled' : ''}">★</span>`
+                    ).join('') +
+                '</div>';
+
+        }
+
+        /* ── 페이지네이션 렌더 ── */
+        function renderPagination(current, total) {
+            const area = document.getElementById('paginationArea');
+            let html = '';
+
+            html += `<button class="page-btn nav" onclick="goPage(${current - 1})" ${current === 1 ? 'disabled' : ''}>이전</button>`;
+
+            for (let i = 1; i <= Math.min(total, 3); i++) {
+                html += `<button class="page-btn ${i === current ? 'active' : ''}" onclick="goPage(${i})">${i}</button>`;
+            }
+
+            html += `<button class="page-btn nav" onclick="goPage(${current + 1})" ${current === total ? 'disabled' : ''}>다음</button>`;
+
+            area.innerHTML = html;
+        }
+
+        function goPage(p) {
+            const total = Math.ceil(allData.length / PAGE_SIZE);
+            if (p < 1 || p > total) return;
+            renderPage(p);
+        }
+
+        function renderEmpty(msg) {
+            document.getElementById('tableBody').innerHTML =
+                `<tr class="empty-row"><td colspan="6">${esc(msg)}</td></tr>`;
+            document.getElementById('pageInfo').innerText = '총 0개';
+            document.getElementById('paginationArea').innerHTML = '';
+        }
+
+        /* ── 기간 토글 (추후 확장) ── */
+        function togglePeriod() {
+            showToast('기간 필터 기능은 준비 중입니다.');
+        }
+
+        /* ── 필터 초기화 ── */
+        function resetFilter() {
+            document.getElementById('searchKeyword').value = '';
+            document.getElementById('resultFilter').value = '';
+            resetPeriod();   // ✅ 기간도 함께 초기화
+            loadData();
+        }
+
+        /* ── 로그아웃 ── */
+        function logout() {
+            localStorage.removeItem('token');       // ⭐ token 제거
+            localStorage.removeItem('referrerName');
+            location.href = '/VIP/list-login.html';
+        }
+
+        /* ── 토스트 ── */
+        function showToast(msg, type = 'success') {
+            const t = document.createElement('div');
+            t.innerText = msg;
+            Object.assign(t.style, {
+                position: 'fixed', bottom: '28px', right: '28px',
+                background: type === 'error' ? '#e84040' : '#222',
+                color: '#fff', padding: '13px 20px', borderRadius: '9px',
+                fontSize: '13px', zIndex: '9999',
+                boxShadow: '0 4px 20px rgba(0,0,0,0.2)',
+                opacity: '1', transition: 'opacity 0.3s'
+            });
+            document.body.appendChild(t);
+            setTimeout(() => { t.style.opacity = '0'; }, 1800);
+            setTimeout(() => { t.remove(); }, 2200);
+        }
+
+        /* 초기 로드 */
+        loadData();
+
+        document.getElementById('sidebarLogo')
+            .addEventListener('dblclick', goAdminLogin);
+
+        document.getElementById('topbarLogo')
+            .addEventListener('dblclick', goAdminLogin);
+
+        /* 관리자 이동 함수 */
+        function goAdminLogin() {
+            location.href = '/admin/admin-login.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const name = localStorage.getItem('referrerName');
+
+            if (name) {
+                document.getElementById('topbarLogo').innerHTML =
+                    `<strong>${esc(name)}</strong> 님 환영합니다.`;
+            }
+
+        });
+
+        const sidebarLogo = document.getElementById('sidebarLogo');
+        const topbarLogo = document.getElementById('topbarLogo');
+
+        if (sidebarLogo) {
+            sidebarLogo.addEventListener('dblclick', goAdminLogin);
+        }
+
+        if (topbarLogo) {
+            topbarLogo.addEventListener('dblclick', goAdminLogin);
+        }
+
+    </script>
+
+</body>
+</html>

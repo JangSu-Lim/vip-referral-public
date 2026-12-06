@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>본인 인증 | 샘플 안과 수술후기</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --blue: #2a7be4;
+            --blue-light: #e8f1fd;
+            --blue-dark: #1a5fbf;
+            --bg: #f4f7fb;
+            --white: #fff;
+            --border: #eaedf2;
+            --text: #1a1a2e;
+            --text-sub: #777;
+            --text-muted: #bbb;
+            --red: #e84040;
+            --sidebar-w: 220px;
+        }
+
+        body {
+            font-family: 'Noto Sans KR',sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* 사이드바 (apply.html 동일) */
+        .sidebar {
+            width: var(--sidebar-w);
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .sidebar-logo {
+            cursor: pointer;
+            height: 56px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .sidebar-logo .logo-image {
+                max-height: 32px;
+                max-width: 150px;
+            }
+
+            .sidebar-logo .logo-text {
+                font-size: 15px;
+                font-weight: 700;
+                color: var(--blue);
+            }
+
+        .menu-label {
+            font-size: 11px;
+            color: #bbb;
+            font-weight: 600;
+            letter-spacing: .08em;
+            padding: 18px 20px 8px;
+        }
+
+        .menu {
+            list-style: none;
+            padding: 0 12px;
+            flex: 1;
+        }
+
+            .menu li {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 11px 12px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 14px;
+                font-weight: 500;
+                color: #555;
+                margin-bottom: 2px;
+                transition: background .15s;
+            }
+
+                .menu li:hover {
+                    background: var(--bg);
+                }
+
+                .menu li.active {
+                    background: var(--blue-light);
+                    color: var(--blue);
+                    font-weight: 700;
+                }
+
+                .menu li .icon {
+                    font-size: 15px;
+                    width: 18px;
+                    text-align: center;
+                }
+
+        .menu-toggle {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: none;
+            border: none;
+            font-size: 22px;
+            color: var(--blue);
+            cursor: pointer;
+            padding: 4px 6px;
+            line-height: 1;
+            margin-right: 4px;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.4);
+            z-index: 99;
+        }
+
+        .main {
+            margin-left: var(--sidebar-w);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            padding: 0 28px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        .topbar-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--blue);
+        }
+
+        /* 인증 카드 */
+        .auth-wrap {
+            flex: 1;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 56px 24px;
+        }
+
+        .auth-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 2px 14px rgba(0,0,0,.05);
+            width: 100%;
+            max-width: 440px;
+            padding: 38px 34px;
+        }
+
+        .auth-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--blue-light);
+            color: var(--blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            margin: 0 auto 18px;
+        }
+
+        .auth-card h1 {
+            font-size: 21px;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: -.01em;
+        }
+
+        .auth-card .desc {
+            font-size: 13.5px;
+            color: var(--text-sub);
+            text-align: center;
+            margin: 10px 0 26px;
+            line-height: 1.6;
+        }
+
+        .field {
+            margin-bottom: 16px;
+        }
+
+            .field label {
+                display: block;
+                font-size: 12px;
+                font-weight: 600;
+                color: #555;
+                margin-bottom: 7px;
+            }
+
+            .field input {
+                width: 100%;
+                height: 46px;
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                padding: 0 14px;
+                font-size: 15px;
+                font-family: inherit;
+                color: var(--text);
+                outline: none;
+                transition: .15s;
+            }
+
+                .field input:focus {
+                    border-color: var(--blue);
+                    box-shadow: 0 0 0 3px rgba(42,123,228,.1);
+                }
+
+            .field .row {
+                display: flex;
+                gap: 8px;
+            }
+
+                .field .row input {
+                    flex: 1;
+                }
+
+        .mini-btn {
+            height: 46px;
+            padding: 0 16px;
+            border: 1px solid var(--blue);
+            border-radius: 10px;
+            background: var(--white);
+            color: var(--blue);
+            font-size: 13px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: .15s;
+        }
+
+            .mini-btn:hover {
+                background: var(--blue-light);
+            }
+
+            .mini-btn:disabled {
+                border-color: #c9d6ea;
+                color: #9fb4d6;
+                cursor: not-allowed;
+                background: #fff;
+            }
+
+        .timer {
+            font-size: 12px;
+            color: var(--red);
+            margin-top: 6px;
+            min-height: 16px;
+        }
+
+        .main-btn {
+            width: 100%;
+            height: 50px;
+            background: var(--blue);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: background .15s;
+        }
+
+            .main-btn:hover {
+                background: var(--blue-dark);
+            }
+
+            .main-btn:disabled {
+                background: #b0c8f0;
+                cursor: not-allowed;
+            }
+
+        .foot-note {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border);
+            font-size: 12.5px;
+            color: var(--text-sub);
+            text-align: center;
+            line-height: 1.7;
+        }
+
+            .foot-note b {
+                color: var(--blue);
+            }
+
+        .contact-line {
+            margin-top: 10px;
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        @media(max-width:768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform .25s;
+            }
+
+                .sidebar.open {
+                    transform: translateX(0);
+                }
+
+            .sidebar-overlay.show {
+                display: block;
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .menu-toggle {
+                display: flex;
+            }
+
+            .auth-wrap {
+                padding: 32px 16px;
+            }
+        }
+
+        #toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%,-50%);
+            background: #222;
+            color: #fff;
+            padding: 20px 34px;
+            border-radius: 14px;
+            font-size: 17px;
+            font-weight: 700;
+            z-index: 9999;
+            box-shadow: 0 4px 20px rgba(0,0,0,.2);
+            opacity: 0;
+            transition: opacity .3s;
+            pointer-events: none;
+        }
+
+            #toast.show {
+                opacity: 1;
+            }
+
+            #toast.err {
+                background: var(--red);
+            }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo" ondblclick="location.href='/admin/admin-login.html'">
+                <img src="/images/logo.png" class="logo-image" alt="샘플 안과 로고" onerror="this.outerHTML='<span class=&quot;logo-text&quot;>샘플 안과</span>'">
+            </div>
+            <div class="menu-label">MENU</div>
+            <ul class="menu">
+                <li onclick="location.href='/general/general-apply.html'"><span class="icon">📅</span> 예약 신청</li>
+                <li class="active"><span class="icon">⭐</span> 수술후기</li>
+            </ul>
+        </aside>
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+        <div class="main">
+            <header class="topbar">
+                <button class="menu-toggle" onclick="toggleSidebar()" aria-label="메뉴 열기">☰</button>
+                <div class="topbar-logo"><span>본인 인증</span></div>
+            </header>
+
+            <div class="auth-wrap">
+                <div class="auth-card">
+                    <div class="auth-icon">🔒</div>
+                    <h1>수술후기 본인 인증</h1>
+                    <p class="desc">후기 페이지 이용을 위해 휴대폰 문자 인증이 필요합니다.</p>
+
+                    <div class="field">
+                        <label>휴대폰 번호</label>
+                        <div class="row">
+                            <input type="tel" id="phone" placeholder="010-0000-0000" oninput="formatPhone(this)">
+                            <button class="mini-btn" id="sendBtn" onclick="sendCode()">인증번호 발송</button>
+                        </div>
+                    </div>
+
+                    <div class="field" id="codeField" style="display:none;">
+                        <label>인증번호</label>
+                        <div class="row">
+                            <input type="text" id="code" placeholder="6자리 숫자" maxlength="6" inputmode="numeric">
+                            <button class="mini-btn" id="resendBtn" onclick="sendCode()">재발송</button>
+                        </div>
+                        <div class="timer" id="timer"></div>
+                    </div>
+
+                    <button class="main-btn" id="verifyBtn" onclick="verifyCode()" disabled>인증 완료</button>
+
+                    <div class="foot-note">
+                        <b>샘플 수술 고객 전용 후기 페이지</b>입니다.<br>
+                        본인 확인을 위해 문자인증 부탁드립니다.
+                        <div class="contact-line">문의 : 010-0000-0000</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebarOverlay').classList.toggle('show'); }
+        let timerId = null, expireAt = 0;
+
+        function formatPhone(input) {
+            let v = input.value.replace(/[^0-9]/g, ''); if (v.length > 11) v = v.slice(0, 11);
+            if (v.length < 4) input.value = v;
+            else if (v.length < 8) input.value = v.replace(/(\d{3})(\d+)/, '$1-$2');
+            else input.value = v.replace(/(\d{3})(\d{4})(\d+)/, '$1-$2-$3');
+        }
+
+        async function sendCode() {
+            const phone = document.getElementById('phone').value.trim();
+            if (phone.replace(/[^0-9]/g, '').length < 10) { toast('휴대폰 번호를 정확히 입력하세요.', 'err'); return; }
+
+            try {
+                const res = await fetch('/api/review-auth/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone }) });
+                const j = await res.json();
+                if (!j.success) { toast(j.message || '발송 실패', 'err'); return; }
+            } catch (e) { toast('서버 연결 실패', 'err'); return; }
+
+            document.getElementById('codeField').style.display = 'block';
+            document.getElementById('verifyBtn').disabled = false;
+            document.getElementById('code').focus();
+            startTimer(180);   // 3분
+            toast('인증번호를 발송했습니다.');
+        }
+
+        function startTimer(sec) {
+            clearInterval(timerId); expireAt = Date.now() + sec * 1000;
+            const el = document.getElementById('timer');
+            const tick = () => {
+                const left = Math.max(0, Math.round((expireAt - Date.now()) / 1000));
+                const m = String(Math.floor(left / 60)).padStart(2, '0'), s = String(left % 60).padStart(2, '0');
+                el.innerText = '남은 시간 ' + m + ':' + s;
+                if (left <= 0) { clearInterval(timerId); el.innerText = '인증번호가 만료되었습니다. 재발송해주세요.'; }
+            };
+            tick(); timerId = setInterval(tick, 1000);
+        }
+
+        async function verifyCode() {
+            const phone = document.getElementById('phone').value.trim();
+            const code = document.getElementById('code').value.trim();
+            if (code.length < 6) { toast('인증번호 6자리를 입력하세요.', 'err'); return; }
+
+            try {
+                const res = await fetch('/api/review-auth/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone, code }) });
+                const j = await res.json();
+                if (!j.success) { toast(j.message || '인증번호가 올바르지 않습니다.', 'err'); return; }
+                sessionStorage.setItem('reviewAuth', j.token || '1');
+                toast('인증되었습니다.');
+                setTimeout(() => { location.href = '/general/general-review.html'; }, 700);
+            } catch (e) { toast('서버 연결 실패', 'err'); return; }
+        }
+
+        function toast(msg, type) {
+            const t = document.getElementById('toast'); t.innerText = msg;
+            t.className = type === 'err' ? 'err show' : 'show';
+            clearTimeout(t._t); t._t = setTimeout(() => t.className = t.className.replace('show', '').trim(), type === 'err' ? 3500 : 2000);
+        }
+    </script>
+</body>
+</html>

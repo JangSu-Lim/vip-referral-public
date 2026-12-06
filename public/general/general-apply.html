@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>검사 예약신청 | 샘플 안과</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --blue: #2a7be4;
+            --blue-light: #e8f1fd;
+            --blue-dark: #1a5fbf;
+            --bg: #f4f7fb;
+            --white: #ffffff;
+            --border: #eaedf2;
+            --text: #1a1a2e;
+            --text-sub: #777;
+            --text-muted: #bbb;
+            --red: #e84040;
+            --sidebar-w: 220px;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ── 사이드바 ── */
+        .sidebar {
+            width: var(--sidebar-w);
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .sidebar-logo {
+            cursor: pointer;
+            height: 56px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+
+
+        .logo-text {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--blue);
+        }
+
+        .menu-label {
+            font-size: 11px;
+            color: #bbb;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            padding: 18px 20px 8px;
+        }
+
+        .menu {
+            list-style: none;
+            padding: 0 12px;
+            flex: 1;
+        }
+
+            .menu li {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 11px 12px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 14px;
+                font-weight: 500;
+                color: #555;
+                margin-bottom: 2px;
+                transition: background 0.15s;
+            }
+
+                .menu li:hover {
+                    background: var(--bg);
+                }
+
+                .menu li.active {
+                    background: var(--blue-light);
+                    color: var(--blue);
+                    font-weight: 700;
+                }
+
+                .menu li .icon {
+                    font-size: 15px;
+                    width: 18px;
+                    text-align: center;
+                }
+
+        .sidebar-bottom {
+            padding: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+            .sidebar-bottom li {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 10px 12px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 13px;
+                color: #777;
+                list-style: none;
+                transition: background 0.15s;
+                margin-bottom: 4px;
+            }
+
+                .sidebar-bottom li:hover {
+                    background: var(--bg);
+                }
+
+        .admin-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--blue);
+            font-weight: 600;
+            border: 1px solid var(--blue-light);
+            background: var(--blue-light);
+            margin: 0 12px 12px;
+        }
+
+        /* ── 햄버거 버튼 / 오버레이 (모바일 전용) ── */
+        .menu-toggle {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: none;
+            border: none;
+            font-size: 22px;
+            color: var(--blue);
+            cursor: pointer;
+            padding: 4px 6px;
+            line-height: 1;
+            margin-right: 4px;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 99;
+        }
+
+        /* ── 메인 ── */
+        .main {
+            margin-left: var(--sidebar-w);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            padding: 0 28px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        .topbar-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--blue);
+        }
+
+        /* ── 콘텐츠 ── */
+        .content-wrap {
+            padding: 32px 28px 60px;
+            display: flex;
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        .content-main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            letter-spacing: -0.01em;
+        }
+
+        /* ── 카드 ── */
+        .card {
+            background: var(--white);
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            padding: 26px 28px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        }
+
+        .card-header {
+            padding-left: 12px;
+            border-left: 3px solid var(--blue);
+            margin-bottom: 20px;
+        }
+
+            .card-header h2 {
+                font-size: 15px;
+                font-weight: 700;
+            }
+
+        /* ── 폼 ── */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #555;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .required {
+            color: var(--red);
+            font-size: 13px;
+        }
+
+        /* ── 소개자 정보 입력 행 ── */
+        .referrer-row {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+
+        input[type="text"],
+        input[type="tel"],
+        select {
+            width: 100%;
+            height: 44px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 0 14px;
+            font-size: 13px;
+            font-family: inherit;
+            color: var(--text);
+            outline: none;
+            background: var(--white);
+            transition: border-color 0.15s, box-shadow 0.15s;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+            input:focus, select:focus {
+                border-color: var(--blue);
+                box-shadow: 0 0 0 3px rgba(42,123,228,0.1);
+            }
+
+        input::placeholder {
+            color: var(--text-muted);
+        }
+
+        input:disabled, select:disabled {
+            background: #f9fafc;
+            color: #aaa;
+            cursor: not-allowed;
+        }
+
+        select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' stroke='%23aaa' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 32px;
+            cursor: pointer;
+        }
+
+            select:disabled {
+                cursor: not-allowed;
+            }
+
+        /* ── 상태 메시지 ── */
+        .status-msg {
+            font-size: 12px;
+            min-height: 18px;
+        }
+
+        .status-success {
+            color: #28a745;
+        }
+
+        .status-error {
+            color: var(--red);
+        }
+
+        /* ── 조회하기 버튼 ── */
+        .check-btn {
+            height: 44px;
+            padding: 0 22px;
+            background: var(--blue);
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 14px;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: background 0.15s;
+        }
+
+            .check-btn:hover {
+                background: var(--blue-dark);
+            }
+
+            .check-btn:disabled {
+                background: #b0c8f0;
+                cursor: not-allowed;
+            }
+
+        /* ── 소개자 변경 버튼 ── */
+        .change-btn {
+            height: 30px;
+            padding: 0 12px;
+            background: #f0f0f0;
+            color: #555;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            font-size: 12px;
+            font-family: inherit;
+            font-weight: 500;
+            cursor: pointer;
+            display: none;
+            transition: background 0.15s;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+            .change-btn:hover {
+                background: #e5e5e5;
+            }
+
+        /* ── 개인정보 동의 ── */
+        .agree-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .agree-checkbox {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--blue);
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .agree-text {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .agree-sub {
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-top: 3px;
+        }
+
+        /* ── 신청하기 버튼 ── */
+        .submit-btn {
+            width: 100%;
+            height: 52px;
+            background: var(--blue);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: -0.01em;
+            transition: background 0.15s, transform 0.1s;
+        }
+
+            .submit-btn:hover {
+                background: var(--blue-dark);
+            }
+
+            .submit-btn:active {
+                transform: scale(0.99);
+            }
+
+            .submit-btn:disabled {
+                background: #b0c8f0;
+                cursor: not-allowed;
+            }
+
+        /* ── 우측 패널 ── */
+        .side-panel {
+            width: 220px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .side-card {
+            background: var(--white);
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            padding: 20px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            flex: 1;
+        }
+
+        .side-card-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--blue);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .side-notice-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 7px;
+            font-size: 12px;
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+            .side-notice-item:last-child {
+                margin-bottom: 0;
+            }
+
+        .side-notice-icon {
+            color: var(--blue);
+            flex-shrink: 0;
+        }
+
+        .phone-big {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text);
+            margin: 6px 0 4px;
+            letter-spacing: -0.02em;
+        }
+
+        .phone-hours {
+            font-size: 11px;
+            color: var(--text-sub);
+            margin-bottom: 14px;
+        }
+
+        .faq-btn {
+            width: 100%;
+            height: 38px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--white);
+            font-size: 13px;
+            font-family: inherit;
+            font-weight: 500;
+            cursor: pointer;
+            color: #444;
+            transition: background 0.12s;
+        }
+
+            .faq-btn:hover {
+                background: var(--bg);
+            }
+
+        /* ── 푸터 ── */
+        .footer {
+            border-top: 1px solid var(--border);
+            padding: 16px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #aaa;
+            background: var(--white);
+            width: calc(100% - 56px);
+            margin: 0 auto;
+            border-radius: 0 0 12px 12px;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 16px;
+        }
+
+            .footer-links a {
+                color: #aaa;
+                text-decoration: none;
+            }
+
+                .footer-links a:hover {
+                    color: #666;
+                }
+
+        .faq-item {
+            margin-bottom: 14px;
+        }
+
+        .faq-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 6px;
+        }
+
+        .faq-link {
+            font-size: 12px;
+            color: var(--blue);
+            text-decoration: none;
+            line-height: 1.6;
+        }
+
+            .faq-link:hover {
+                text-decoration: underline;
+            }
+
+        .radio-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .radio-card {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #fff;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+            .radio-card:hover {
+                border-color: var(--blue);
+                background: var(--blue-light);
+            }
+
+            .radio-card input[type="radio"] {
+                width: 18px;
+                height: 18px;
+                cursor: pointer;
+            }
+
+        /* ========================================================= */
+        /* ──────────────── 반응형 (모바일/태블릿) ──────────────── */
+        /* ========================================================= */
+
+        /* 태블릿: 우측 패널을 본문 아래로 내림 */
+        @media (max-width: 1024px) {
+            .content-wrap {
+                flex-direction: column;
+            }
+
+            .side-panel {
+                width: 100%;
+                flex-direction: row;
+            }
+
+                .side-panel .side-card {
+                    flex: 1;
+                }
+        }
+
+        /* 모바일: 사이드바를 서랍(drawer)으로 전환 */
+        @media (max-width: 768px) {
+
+            /* 햄버거 버튼 노출 */
+            .menu-toggle {
+                display: inline-flex;
+            }
+
+            /* 사이드바: 평소엔 화면 밖, .open 시 슬라이드 인 */
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.25s ease;
+                box-shadow: 2px 0 16px rgba(0,0,0,0.12);
+            }
+
+                .sidebar.open {
+                    transform: translateX(0);
+                }
+
+            /* 오버레이 */
+            .sidebar-overlay.show {
+                display: block;
+            }
+
+            /* 본문이 사이드바 자리를 차지하지 않도록 */
+            .main {
+                margin-left: 0;
+            }
+
+            /* 상단바 여백 축소 */
+            .topbar {
+                padding: 0 16px;
+            }
+
+            /* 콘텐츠 여백 축소 + 세로 정렬 */
+            .content-wrap {
+                flex-direction: column;
+                padding: 20px 16px 48px;
+                gap: 14px;
+            }
+
+            /* 우측 패널 세로 정렬 (한 줄에 하나씩) */
+            .side-panel {
+                flex-direction: column;
+            }
+
+            /* 폼 2열 → 1열 */
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            /* 소개자 정보 행 세로 정렬 (이름 / 연락처 / 조회 버튼) */
+            .referrer-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+                .referrer-row .check-btn {
+                    width: 100%;
+                }
+
+            /* 환영 메시지 + 소개자 변경 버튼: 공간 부족 시 버튼이 아래로 */
+            .welcome-row {
+                flex-wrap: wrap;
+                align-items: flex-start !important;
+            }
+
+                .welcome-row #welcomeMsg {
+                    flex: 1 1 100%;
+                }
+
+            /* 카드 여백 축소 */
+            .card {
+                padding: 20px 18px;
+            }
+
+            /* 제목 살짝 축소 */
+            .page-title {
+                font-size: 20px;
+            }
+
+            /* iOS 입력 시 화면 확대 방지: 입력 글자 16px */
+            input[type="text"],
+            input[type="tel"],
+            select {
+                font-size: 16px;
+            }
+
+            /* 푸터 세로 정렬 */
+            .footer {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+                width: 100%;
+                margin: 0;
+                border-radius: 0;
+                padding: 16px;
+            }
+        }
+
+        /* 작은 폰: 예약 구분 라디오 카드 세로 정렬 */
+        @media (max-width: 480px) {
+            .radio-group {
+                flex-direction: column;
+            }
+
+            #voucherCard .form-group {
+                max-width: 100% !important;
+            }
+
+            .submit-btn {
+                font-size: 15px;
+                height: 50px;
+            }
+
+            .phone-big {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="layout">
+
+        <!-- ── 사이드바 ── -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo" ondblclick="location.href='/admin/admin-login.html'">
+                <img src="/images/logo.png" class="logo-image" alt="샘플 안과 로고">
+            </div>
+
+            <div class="menu-label">MENU</div>
+
+            <ul class="menu">
+                <li class="active">
+                    <span class="icon">📅</span> 예약 신청
+                </li>
+
+                <li onclick="location.href='/general/review-login.html'">
+                    <span class="icon">⭐</span> 수술후기
+                </li>
+            </ul>
+
+
+        </aside>
+
+        <!-- ── 모바일 오버레이 ── -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+        <!-- ── 메인 ── -->
+        <div class="main">
+
+            <header class="topbar">
+                <button class="menu-toggle" onclick="toggleSidebar()" aria-label="메뉴 열기">☰</button>
+                <div class="topbar-logo">
+                    <span>검사 예약신청</span>
+                </div>
+            </header>
+
+            <div class="content-wrap">
+
+                <div class="content-main">
+
+                    <div class="card" style="border-left:3px solid var(--blue);background:var(--blue-light);">
+                        <div style="font-size:13.5px;color:#1a5fbf;font-weight:600;">📌 본 페이지는 수술전 검사 예약 신청 전용입니다.</div>
+                        <div style="font-size:13px;color:#555;margin-top:6px;">일반 외래 신청은 대표번호(1500-0000)로 연락주시기 바랍니다.</div>
+                    </div>
+
+
+                    <!-- ── 소개자 정보 ── -->
+                    <div class="card">
+                        <div class="card-header"><h2>소개자 정보</h2></div>
+
+                        <!-- 성함 + 연락처 + 조회하기 한 줄 -->
+                        <div class="referrer-row">
+                            <div class="form-group" style="flex:1;">
+                                <span class="form-label">소개자 성함 <span class="required">*</span></span>
+                                <input type="text" id="referrerName"
+                                       placeholder="소개해주신 분의 성함을 입력하세요"
+                                       data-next="referrerPhone">
+                            </div>
+                            <div class="form-group" style="flex:1;">
+                                <span class="form-label">소개자 연락처 <span class="required">*</span></span>
+                                <input type="tel" id="referrerPhone"
+                                       placeholder="010-0000-0000"
+                                       oninput="formatPhone(this)"
+                                       data-next="checkBtn">
+                            </div>
+                            <button id="checkBtn" class="check-btn" onclick="checkReferrer()">
+                                조회하기
+                            </button>
+                        </div>
+
+                        <!-- 환영 메시지 / 소개자 변경 -->
+                        <div class="welcome-row" style="display:flex; align-items:center; gap:10px; margin-top:10px; min-height:20px;">
+                            <div id="welcomeMsg" class="status-msg status-success"></div>
+                            <button id="changeBtn" class="change-btn" onclick="resetReferrer()">소개자 변경</button>
+                        </div>
+                    </div>
+
+                    <!-- ── 환자 기본 정보 ── -->
+                    <div class="card" id="patientCard" style="display:none;">
+                        <div class="card-header"><h2>환자 기본 정보</h2></div>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <span class="form-label">환자 성함 <span class="required">*</span></span>
+                                <input type="text" id="name"
+                                       placeholder="성함을 입력하세요"
+                                       disabled data-next="phone">
+                            </div>
+                            <div class="form-group">
+                                <span class="form-label">휴대폰 번호 <span class="required">*</span></span>
+                                <input type="tel" id="phone"
+                                       placeholder="010-0000-0000"
+                                       oninput="formatPhone(this)"
+                                       disabled>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ── 추가 선택 정보 (관계 + 의료진) ── -->
+                    <div class="card" id="extraInfoCard" style="display:none;">
+                        <div class="card-header"><h2>추가 선택 정보</h2></div>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <span class="form-label">소개자와의 관계</span>
+                                <input type="text" id="relation"
+                                       placeholder="예 : 친구, 가족, 동료"
+                                       disabled data-next="doctor">
+                            </div>
+                            <div class="form-group">
+                                <span class="form-label">👤 희망 의료진</span>
+                                <select id="doctor" disabled>
+                                    <option value="이나래">이나래 원장님</option>
+                                    <option value="김가람">김가람 원장님</option>
+                                    <option value="윤아름">윤아름 원장님</option>
+                                    <option value="조새봄">조새봄 원장님</option>
+                                    <option value="박다솜">박다솜 원장님</option>
+                                    <option value="임하늘">임하늘 원장님</option>
+                                    <option value="한여름">한여름 원장님</option>
+                                    <option value="강바다">강바다 원장님</option>
+                                    <option value="정마루">정마루 원장님</option>
+                                    <option value="최라온">최라온 원장님</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ── 추가 선택 정보 (바우처) ── -->
+                    <div class="card" id="voucherCard" style="display:none;">
+                        <div class="card-header"><h2>추가 선택 정보</h2></div>
+
+                        <div class="form-group" style="max-width:340px;">
+                            <span class="form-label">바우처</span>
+                            <select id="voucher" disabled>
+                                <option value="">사용하실 바우처를 선택해 주세요</option>
+                                <option value="v1">VIP 바우처</option>
+                                <option value="v2">일반 바우처</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- ── 개인정보 동의 + 신청하기 ── -->
+                    <div class="card" id="submitCard" style="display:none;">
+                        <div class="agree-row">
+                            <input type="checkbox" class="agree-checkbox" id="agreeCheck">
+                            <div>
+                                <div class="agree-text">
+                                    개인정보 수집 및 이용 동의
+                                    <span style="color:var(--red); font-size:13px;">(필수)</span>
+                                </div>
+                                <div class="agree-sub">진료 예약 서비스 제공을 위해 성함, 연락처 등의 정보를 수집합니다.</div>
+                            </div>
+                        </div>
+
+                        <button id="submitBtn" class="submit-btn" onclick="submitForm()" disabled>
+                            신청하기
+                        </button>
+                    </div>
+
+                </div><!-- /content-main -->
+                <!-- ── 우측 패널 ── -->
+                <aside class="side-panel">
+
+                    <div class="side-card">
+                        <div class="side-card-title">ⓘ 예약 시 유의사항</div>
+                        <div class="side-notice-item">
+                            <span class="side-notice-icon">ⓘ</span>
+                            <span>본 예약 신청은 실시간 확정이 아니며, 상담원의 확인 전화 후 최종 확정됩니다.</span>
+                        </div>
+                        <div class="side-notice-item">
+                            <span class="side-notice-icon">ⓘ</span>
+                            <span>예약 취소 및 변경은 전화 또는 문자를 통해 가능합니다.</span>
+                        </div>
+                        <div class="side-notice-item">
+                            <span class="side-notice-icon">ⓘ</span>
+                            <span>일반 외래 신청은 대표번호로 연락주시기 바랍니다.</span>
+                        </div>
+                    </div>
+
+                    <div class="side-card" id="sidePanel" style="display:none;">
+                        <div class="side-card-title">📞 예약/문의</div>
+                        <div class="phone-big">010-0000-0000</div>
+                        <div class="phone-hours">평일 09:00 - 18:00 / 토요일 09:00 - 17:00</div>
+                        <button class="faq-btn" onclick="toggleFaq()">
+                            자주 묻는 질문(FAQ)
+                        </button>
+
+                        <div id="faqBox" style="
+            display:none;
+            margin-top:14px;
+            border-top:1px solid #eee;
+            padding-top:14px;
+          ">
+
+                            <div class="faq-item">
+                                <div class="faq-title">👁 라식 / 라섹</div>
+                                <a href="https://www.example.com/lasik"
+                                   target="_blank"
+                                   class="faq-link">
+                                    수술 설명 바로가기
+                                </a>
+                            </div>
+
+                            <div class="faq-item">
+                                <div class="faq-title">✨ 스마일프로 / 스마일</div>
+                                <a href="https://www.example.com/smile"
+                                   target="_blank"
+                                   class="faq-link">
+                                    수술 설명 바로가기
+                                </a>
+                            </div>
+
+                            <div class="faq-item">
+                                <div class="faq-title">🔍 렌즈삽입술(ICL)</div>
+                                <a href="https://www.example.com/icl"
+                                   target="_blank"
+                                   class="faq-link">
+                                    수술 설명 바로가기
+                                </a>
+                            </div>
+
+                            <div class="faq-item">
+                                <div class="faq-title">🩺 백내장</div>
+                                <a href="https://www.example.com/cataract"
+                                   target="_blank"
+                                   class="faq-link">
+                                    수술 설명 바로가기
+                                </a>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </aside>
+
+            </div><!-- /content-wrap -->
+
+            <footer class="footer">
+                <span>© 2026 샘플 안과. All rights reserved.</span>
+                <div class="footer-links">
+                    <a href="#">개인정보처리방침</a>
+                    <a href="#">이용약관</a>
+                    <a href="#">병원소개</a>
+                </div>
+            </footer>
+
+        </div><!-- /main -->
+    </div><!-- /layout -->
+
+
+    <script>
+
+        /* ── 모바일 사이드바 토글 ── */
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('show');
+        }
+
+        /* ── 소개자 조회 ── */
+        async function checkReferrer() {
+            const name = document.getElementById('referrerName');
+            const phone = document.getElementById('referrerPhone');
+
+            if (!name.value || !phone.value) {
+                showToast('이름과 연락처를 입력하세요', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/referrer/check', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: name.value, phone: phone.value })
+                });
+                const result = await res.json();
+
+
+                if (!result.success || !result.applyToken) {
+                    showToast(result.message || '소개자 조회에 실패했습니다.', 'error');
+                    return;
+                }
+
+                // ⭐ 서버 서명 토큰만 탭 세션에 보관 (소개자 ID·전화번호는 브라우저에 저장하지 않음)
+                sessionStorage.setItem('applyToken', result.applyToken);
+                sessionStorage.setItem('applyName', name.value);
+                sessionStorage.setItem('applyPhoneMasked', maskPhoneView(phone.value));
+                applyReferrerSuccess(name.value, result.hasVoucher);
+            } catch (err) {
+                console.error(err);
+                showToast('서버 오류가 발생했습니다.', 'error');
+            }
+        }
+
+        function applyReferrerSuccess(displayName, hasVoucher) {
+            document.getElementById('welcomeMsg').innerText =
+                displayName + '님 환영합니다! 소개자 정보를 입력해주세요 👋';
+
+            document.getElementById('referrerName').disabled = true;
+            document.getElementById('referrerPhone').disabled = true;
+            document.getElementById('checkBtn').disabled = true;
+            document.getElementById('changeBtn').style.display = 'inline-block';
+
+            ['relation', 'doctor', 'name', 'phone', 'voucher'].forEach(id => {
+                document.getElementById(id).disabled = false;
+            });
+
+            document.getElementById('extraInfoCard').style.display = 'block';
+            document.getElementById('patientCard').style.display = 'block';
+            document.getElementById('submitCard').style.display = 'block';
+            document.getElementById('sidePanel').style.display = 'block';
+
+            if (hasVoucher) {
+                document.getElementById('voucherCard').style.display = 'block';
+                document.getElementById('voucher').disabled = false;
+            } else {
+                document.getElementById('voucherCard').style.display = 'none';
+            }
+
+            syncSubmitBtn();
+        }
+
+        /* ── 소개자 변경 ── */
+        function resetReferrer() {
+            sessionStorage.removeItem('applyToken');
+            sessionStorage.removeItem('applyName');
+            sessionStorage.removeItem('applyPhoneMasked');
+            localStorage.removeItem('referrerId');
+            localStorage.removeItem('referrerPhone');
+
+            document.getElementById('referrerName').disabled = false;
+            document.getElementById('referrerPhone').disabled = false;
+            document.getElementById('checkBtn').disabled = false;
+            document.getElementById('changeBtn').style.display = 'none';
+            document.getElementById('referrerName').value = '';
+            document.getElementById('referrerPhone').value = '';
+            document.getElementById('welcomeMsg').innerText = '';
+            document.getElementById('extraInfoCard').style.display = 'none';
+            document.getElementById('patientCard').style.display = 'none';
+            document.getElementById('voucherCard').style.display = 'none';
+            document.getElementById('submitCard').style.display = 'none';
+            document.getElementById('sidePanel').style.display = 'none';
+
+            ['relation', 'doctor', 'name', 'phone', 'voucher'].forEach(id => {
+                const el = document.getElementById(id);
+                el.disabled = true;
+                el.value = '';
+            });
+
+            document.getElementById('submitBtn').disabled = true;
+        }
+
+        /* 화면 표시용 번호 마스킹 (010-****-1234) */
+        function maskPhoneView(p) {
+            const d = String(p || '').replace(/[^0-9]/g, '');
+            return d.length >= 7 ? d.slice(0, 3) + '-****-' + d.slice(-4) : '';
+        }
+
+        /* ── 신청하기 ── */
+        async function submitForm() {
+            const agreeCheck = document.getElementById('agreeCheck').checked;
+            if (!agreeCheck) {
+                showToast('개인정보 수집 및 이용 동의가 필요합니다.', 'error');
+                return;
+            }
+
+            const applyToken = sessionStorage.getItem('applyToken');
+            if (!applyToken) {
+                showToast('소개자 조회를 먼저 해주세요', 'error');
+                return;
+            }
+
+            const patientName = document.getElementById('name').value;
+            const patientPhone = document.getElementById('phone').value;
+            const relation = document.getElementById('relation').value;
+            const reservationType = 'SURGERY';  // 검사 예약: 수술전 검사 고정
+
+            if (!relation) { showToast('소개자 관계를 입력해주세요', 'error'); return; }
+            if (!patientName) { showToast('환자 성함을 입력해주세요', 'error'); return; }
+            if (!patientPhone) { showToast('휴대폰 번호를 입력해주세요', 'error'); return; }
+
+            try {
+                const res = await fetch('/api/referrals', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        applyToken,
+                        relation,
+                        desiredDoctor: document.getElementById('doctor').value,
+                        patientName,
+                        patientPhone,
+                        reservationType,
+                        customerType: 'GENERAL',  // 검사 예약신청 = 일반 고객
+                        isPrivacyAgree: true
+                    })
+                });
+                const result = await res.json();
+
+                if (result.success) {
+
+                    showToast('신청이 완료되었습니다!');
+
+
+                } else {
+                    showToast(result.message || '신청 실패. 다시 시도해주세요.', 'error');
+                    if (result.referrerExpired) resetReferrer();   // ⭐ 소개자 확인 만료 → 소개자 조회부터 다시
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('서버 연결에 실패했습니다.', 'error');
+            }
+        }
+
+        /* ── 동의 체크 → 버튼 활성화 ── */
+        document.getElementById('agreeCheck').addEventListener('change', syncSubmitBtn);
+
+        function syncSubmitBtn() {
+            const agreed = document.getElementById('agreeCheck').checked;
+            const hasRef = !!sessionStorage.getItem('applyToken');
+            document.getElementById('submitBtn').disabled = !(agreed && hasRef);
+        }
+
+
+        /* ── 전화번호 포맷 ── */
+        function formatPhone(input) {
+            let v = input.value.replace(/[^0-9]/g, '');
+            if (v.length > 11) v = v.slice(0, 11);
+
+            if (v.length < 4) input.value = v;
+            else if (v.length < 8) input.value = v.replace(/(\d{3})(\d+)/, '$1-$2');
+            else input.value = v.replace(/(\d{3})(\d{4})(\d+)/, '$1-$2-$3');
+
+            if (v.length === 11) {
+                const nextId = input.dataset.next;
+                if (nextId) {
+                    const next = document.getElementById(nextId);
+                    if (next && !next.disabled) next.focus();
+                }
+            }
+        }
+
+        /* ── Enter 이동 ── */
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('input').forEach(input => {
+                input.addEventListener('keydown', function (e) {
+                    if (e.key !== 'Enter') return;
+                    e.preventDefault();
+                    const nextId = this.dataset.next;
+                    if (!nextId) return;
+                    const next = document.getElementById(nextId);
+                    if (!next) return;
+                    if (next.tagName === 'BUTTON') next.click();
+                    else if (!next.disabled) next.focus();
+                });
+            });
+
+            /* localStorage 복원 */
+            // ⭐ 예전 방식으로 브라우저에 남아 있던 소개자 ID·번호 삭제 (공용 PC 개인정보 잔존 방지)
+            localStorage.removeItem('referrerId');
+            localStorage.removeItem('referrerPhone');
+
+            const savedToken = sessionStorage.getItem('applyToken');
+            const savedName = sessionStorage.getItem('applyName');
+            const savedPhone = sessionStorage.getItem('applyPhoneMasked');
+
+            if (savedToken && savedName) {
+                document.getElementById('referrerName').value = savedName;
+                document.getElementById('referrerPhone').value = savedPhone || '';
+                applyReferrerSuccess(savedName);
+            }
+        });
+
+        /* ── 토스트 ── */
+        function showToast(msg, type = 'success') {
+            const t = document.createElement('div');
+            t.innerText = msg;
+            Object.assign(t.style, {
+                position: 'fixed',
+                top: '50%',
+                left: '50%',
+                transform: 'translate(-50%, -50%)',
+                background: type === 'error' ? '#e84040' : '#222',
+                color: '#fff', padding: '24px 40px',
+                borderRadius: '16px',
+                fontSize: '20px',
+                fontWeight: '700',
+                zIndex: '9999', boxShadow: '0 4px 20px rgba(0,0,0,0.2)',
+                opacity: '1', transition: 'opacity 0.3s'
+            });
+            document.body.appendChild(t);
+            const duration = type === 'error' ? 5000 : 3000;
+
+            setTimeout(() => {
+                t.style.opacity = '0';
+            }, duration);
+
+            setTimeout(() => {
+                t.remove();
+            }, duration + 400);
+        }
+
+        function resetApplyForm() {
+
+            // 추가 선택 정보
+            document.getElementById('relation').value = '';
+            document.getElementById('doctor').value = '';
+            document.getElementById('voucher').value = '';
+
+            // 환자 기본 정보
+            document.getElementById('name').value = '';
+            document.getElementById('phone').value = '';
+
+            // 동의 체크 해제
+            document.getElementById('agreeCheck').checked = false;
+
+            // 신청 버튼 비활성화
+            syncSubmitBtn();
+
+        }
+
+        function goAdminLogin() {
+            location.href = '/admin/admin-login.html';
+        }
+
+        function toggleFaq() {
+
+            const faqBox = document.getElementById('faqBox');
+
+            if (faqBox.style.display === 'none') {
+                faqBox.style.display = 'block';
+            } else {
+                faqBox.style.display = 'none';
+            }
+
+        }
+
+    </script>
+
+</body>
+</html>

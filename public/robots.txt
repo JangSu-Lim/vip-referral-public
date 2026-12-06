@@ -1,0 +1,13 @@
+﻿# example.com — 검색엔진·AI 수집 범위
+# 공개: 신청 화면(/VIP/apply.html, /general/general-apply.html), 후기 목록
+# 차단: 관리자 화면, API, 개인 링크 화면(예약·소개자 현황·인플루언서)
+User-agent: *
+Disallow: /admin/
+Disallow: /api/
+Disallow: /statistics.html
+Disallow: /reservation.html
+Disallow: /VIP/list.html
+Disallow: /VIP/list-login.html
+Disallow: /VIP/vip-contacts.html
+Disallow: /general/review-login.html
+Disallow: /influencer/

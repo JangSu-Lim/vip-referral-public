@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>소개 전용 예약 · 샘플안과</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --teal: #58c5c6;
+            --teal-dark: #2fa3a4;
+            --teal-deep: #178a8b;
+            --blue: #2fa3a4;
+            --blue-dark: #178a8b;
+            --blue-tint: #f2fafa;
+            --ink: #0f2a2b;
+            --body: #3c4757;
+            --sub: #8590a2;
+            --line: #e4efef;
+            --bg: #eef4f4;
+            --white: #fff;
+            --red: #e5484d;
+            --hero-1: #0d2b3a;
+            --hero-2: #0a1f2e;
+            --neon: #58c5c6;
+            --radius: 18px;
+            --shadow: 0 2px 4px rgba(20,60,60,.04),0 12px 32px rgba(20,60,60,.06);
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            font-family: 'Noto Sans KR',sans-serif;
+            background: var(--bg);
+            color: var(--body);
+            line-height: 1.65;
+            -webkit-font-smoothing: antialiased
+        }
+
+        .page {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 28px 20px 60px
+        }
+
+        .hero {
+            position: relative;
+            background: linear-gradient(135deg,var(--hero-1),var(--hero-2));
+            border-radius: var(--radius);
+            overflow: hidden;
+            padding: 44px 28px 40px;
+            text-align: center;
+            isolation: isolate;
+            box-shadow: var(--shadow)
+        }
+
+            .hero::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                z-index: -2;
+                background: radial-gradient(130% 100% at 50% -20%, rgba(88,197,198,.42), transparent 58%), radial-gradient(80% 70% at 88% 120%, rgba(88,197,198,.18), transparent 55%)
+            }
+
+            .hero::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                z-index: -1;
+                opacity: .45;
+                background-image: linear-gradient(rgba(88,197,198,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(88,197,198,.09) 1px,transparent 1px);
+                background-size: 26px 26px;
+                mask-image: radial-gradient(120% 80% at 50% 0%,#000,transparent 78%)
+            }
+
+            .hero .eyebrow {
+                font-size: 12px;
+                font-weight: 700;
+                letter-spacing: .22em;
+                color: var(--neon);
+                text-transform: uppercase;
+                margin-bottom: 18px;
+                opacity: 0;
+                animation: rise .6s .05s ease both
+            }
+
+        .cobrand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            opacity: 0;
+            animation: rise .6s .12s ease both
+        }
+
+            .cobrand .nm {
+                font-size: 27px;
+                font-weight: 800;
+                letter-spacing: -.02em;
+                line-height: 1
+            }
+
+            .cobrand .influ {
+                color: var(--neon)
+            }
+
+            .cobrand .brand {
+                color: #fff
+            }
+
+            .cobrand .x {
+                font-size: 17px;
+                font-weight: 700;
+                color: #3d6d6e
+            }
+
+        .hero h1 {
+            font-size: 19px;
+            font-weight: 600;
+            color: #eafcfc;
+            margin-bottom: 12px;
+            word-break: keep-all;
+            opacity: 0;
+            animation: rise .6s .2s ease both
+        }
+
+            .hero h1 b {
+                color: var(--neon);
+                font-weight: 800
+            }
+
+        .hero .lead {
+            font-size: 13.5px;
+            color: #9fc4c5;
+            max-width: 500px;
+            margin: 0 auto;
+            line-height: 1.75;
+            word-break: keep-all;
+            opacity: 0;
+            animation: rise .6s .28s ease both
+        }
+
+            .hero .lead .em {
+                color: #d7f4f4;
+                font-weight: 600
+            }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(12px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 22px;
+            margin-top: 22px;
+            align-items: start
+        }
+
+        @media(max-width:860px) {
+            .layout {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .card {
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 24px 24px;
+            margin-bottom: 18px;
+            box-shadow: var(--shadow)
+        }
+
+            .card:last-child {
+                margin-bottom: 0
+            }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--ink);
+            margin-bottom: 18px;
+            letter-spacing: -.01em
+        }
+
+            .card-title::before {
+                content: '';
+                width: 4px;
+                height: 16px;
+                border-radius: 2px;
+                background: var(--blue)
+            }
+
+            .card-title .step {
+                margin-left: auto;
+                font-size: 11px;
+                font-weight: 700;
+                color: var(--sub);
+                letter-spacing: .04em
+            }
+
+        .grid2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px
+        }
+
+        @media(max-width:520px) {
+            .grid2 {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px
+        }
+
+            .field label {
+                font-size: 12.5px;
+                font-weight: 600;
+                color: var(--body)
+            }
+
+                .field label .req {
+                    color: var(--red);
+                    margin-left: 2px
+                }
+
+            .field input, .field select {
+                width: 100%;
+                height: 48px;
+                border: 1.5px solid var(--line);
+                border-radius: 11px;
+                background: var(--blue-tint);
+                padding: 0 15px;
+                font-size: 14.5px;
+                font-family: inherit;
+                color: var(--ink);
+                outline: none;
+                transition: border-color .15s,box-shadow .15s,background .15s
+            }
+
+                .field input::placeholder {
+                    color: #b3bccb
+                }
+
+                .field input:focus, .field select:focus {
+                    border-color: var(--blue);
+                    background: #fff;
+                    box-shadow: 0 0 0 4px rgba(42,123,228,.1)
+                }
+
+            .field select {
+                appearance: none;
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%238590a2' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+                background-repeat: no-repeat;
+                background-position: right 16px center;
+                padding-right: 40px;
+                cursor: pointer
+            }
+
+        .radio-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px
+        }
+
+        @media(max-width:520px) {
+            .radio-grid {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .radio-card {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 15px 16px;
+            border: 1.5px solid var(--line);
+            border-radius: 12px;
+            background: var(--blue-tint);
+            cursor: pointer;
+            transition: .15s;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--body)
+        }
+
+            .radio-card:hover {
+                border-color: #c4d6f0
+            }
+
+            .radio-card input {
+                position: absolute;
+                opacity: 0;
+                pointer-events: none
+            }
+
+            .radio-card .dot {
+                width: 19px;
+                height: 19px;
+                border-radius: 50%;
+                border: 2px solid #c4ccd8;
+                flex-shrink: 0;
+                transition: .15s;
+                position: relative
+            }
+
+            .radio-card input:checked ~ .dot {
+                border-color: var(--blue)
+            }
+
+                .radio-card input:checked ~ .dot::after {
+                    content: '';
+                    position: absolute;
+                    inset: 3px;
+                    border-radius: 50%;
+                    background: var(--blue)
+                }
+
+            .radio-card:has(input:checked) {
+                border-color: var(--blue);
+                background: #fff;
+                box-shadow: 0 0 0 3px rgba(42,123,228,.08)
+            }
+
+        .agree {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 16px;
+            background: var(--blue-tint);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            margin-bottom: 18px;
+            cursor: pointer
+        }
+
+            .agree input {
+                width: 20px;
+                height: 20px;
+                margin-top: 1px;
+                accent-color: var(--blue);
+                cursor: pointer;
+                flex-shrink: 0
+            }
+
+            .agree .t {
+                font-size: 13.5px;
+                font-weight: 700;
+                color: var(--ink)
+            }
+
+                .agree .t .must {
+                    color: var(--red);
+                    font-size: 12px;
+                    font-weight: 600;
+                    margin-left: 3px
+                }
+
+            .agree .s {
+                font-size: 12px;
+                color: var(--sub);
+                margin-top: 3px;
+                line-height: 1.6
+            }
+
+        .submit {
+            width: 100%;
+            height: 54px;
+            border: none;
+            border-radius: 13px;
+            background: var(--blue);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 800;
+            font-family: inherit;
+            letter-spacing: .02em;
+            cursor: pointer;
+            transition: .15s;
+            box-shadow: 0 6px 18px rgba(42,123,228,.28)
+        }
+
+            .submit:hover:not(:disabled) {
+                background: var(--blue-dark);
+                transform: translateY(-1px);
+                box-shadow: 0 10px 24px rgba(42,123,228,.34)
+            }
+
+            .submit:active:not(:disabled) {
+                transform: translateY(0)
+            }
+
+            .submit:disabled {
+                background: #c2ccd9;
+                box-shadow: none;
+                cursor: not-allowed
+            }
+
+        .side {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            position: sticky;
+            top: 24px
+        }
+
+        @media(max-width:860px) {
+            .side {
+                position: static
+            }
+        }
+
+        .side-card {
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 20px 20px;
+            box-shadow: var(--shadow)
+        }
+
+            .side-card h3 {
+                font-size: 13.5px;
+                font-weight: 800;
+                color: var(--ink);
+                margin-bottom: 14px;
+                display: flex;
+                align-items: center;
+                gap: 7px
+            }
+
+        .side-note {
+            display: flex;
+            gap: 9px;
+            font-size: 12.5px;
+            color: var(--body);
+            line-height: 1.6;
+            margin-bottom: 11px
+        }
+
+            .side-note:last-child {
+                margin-bottom: 0
+            }
+
+            .side-note::before {
+                content: '';
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: var(--blue);
+                margin-top: 7px;
+                flex-shrink: 0
+            }
+
+        .contact .phone {
+            font-size: 23px;
+            font-weight: 900;
+            color: var(--ink);
+            letter-spacing: -.01em;
+            margin-bottom: 4px
+        }
+
+        .contact .hours {
+            font-size: 12px;
+            color: var(--sub);
+            line-height: 1.6;
+            margin-bottom: 14px
+        }
+
+        .faq-btn {
+            display: block;
+            width: 100%;
+            text-align: center;
+            padding: 11px;
+            border: 1.5px solid var(--line);
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--body);
+            text-decoration: none;
+            transition: .15s
+        }
+
+            .faq-btn:hover {
+                border-color: var(--blue);
+                color: var(--blue)
+            }
+
+        .faq-box {
+            margin-top: 14px;
+            padding-top: 6px;
+            border-top: 1px solid var(--line)
+        }
+
+        .surg-link {
+            display: block;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--line);
+            text-decoration: none
+        }
+
+            .surg-link:last-child {
+                border-bottom: none;
+                padding-bottom: 2px
+            }
+
+        .surg-name {
+            display: block;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--ink);
+            margin-bottom: 3px
+        }
+
+        .surg-go {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--teal-dark)
+        }
+
+        .surg-link:hover .surg-go {
+            color: var(--teal-deep);
+            text-decoration: underline
+        }
+
+        .foot {
+            text-align: center;
+            margin-top: 32px;
+            font-size: 12px;
+            color: var(--sub)
+        }
+
+            .foot a {
+                color: var(--sub);
+                text-decoration: none;
+                margin: 0 4px
+            }
+
+                .foot a:hover {
+                    color: var(--body)
+                }
+
+        .invalid {
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 60px 24px;
+            text-align: center;
+            box-shadow: var(--shadow)
+        }
+
+            .invalid .ic {
+                font-size: 40px;
+                margin-bottom: 14px
+            }
+
+            .invalid h2 {
+                font-size: 17px;
+                color: var(--ink);
+                margin-bottom: 8px
+            }
+
+            .invalid p {
+                font-size: 13.5px;
+                color: var(--sub)
+            }
+
+        .loading {
+            padding: 80px 0;
+            text-align: center;
+            color: var(--sub);
+            font-size: 14px
+        }
+
+        .spin {
+            width: 30px;
+            height: 30px;
+            border: 3px solid var(--line);
+            border-top-color: var(--blue);
+            border-radius: 50%;
+            margin: 0 auto 14px;
+            animation: sp .7s linear infinite
+        }
+
+        @keyframes sp {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            * {
+                animation: none !important;
+                transition: none !important
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+
+        <div class="hero">
+            <div class="eyebrow">Special Referral</div>
+            <div class="cobrand">
+                <span class="nm influ" id="influName">&middot;&middot;&middot;</span>
+                <span class="x">&times;</span>
+                <span class="nm brand">샘플안과</span>
+            </div>
+            <h1><b id="influName2">&middot;&middot;&middot;</b>님 소개 전용 예약 링크입니다</h1>
+            <p class="lead">예약 신청 후 담당자가 순차적으로 별도 연락드릴 예정이오니 <span class="em">잠시만 기다려 주세요!</span></p>
+        </div>
+
+        <div id="loadingBox" class="loading">
+            <div class="spin"></div>링크를 확인하는 중입니다…
+        </div>
+
+        <div id="invalidBox" class="invalid" style="display:none">
+            <div class="ic">🔗</div>
+            <h2>유효하지 않은 링크입니다</h2>
+            <p>링크를 다시 확인해 주세요. 문제가 계속되면 담당자에게 문의해 주세요.</p>
+        </div>
+
+        <div class="layout" id="formArea" style="display:none">
+            <div class="main">
+                <div class="card">
+                    <div class="card-title">환자 정보</div>
+                    <div class="grid2">
+                        <div class="field">
+                            <label>환자 성함<span class="req">*</span></label>
+                            <input type="text" id="name" placeholder="성함을 입력하세요">
+                        </div>
+                        <div class="field">
+                            <label>휴대폰 번호<span class="req">*</span></label>
+                            <input type="tel" id="phone" placeholder="010-0000-0000" maxlength="13" oninput="formatPhone(this)">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">예약 구분</div>
+                    <div class="radio-grid" style="grid-template-columns:1fr">
+                        <label class="radio-card">
+                            <input type="radio" name="reservationType" value="SURGERY" checked>
+                            <span class="dot"></span>수술전 검사 / 상담
+                        </label>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <label class="agree" for="agreeCheck">
+                        <input type="checkbox" id="agreeCheck">
+                        <div>
+                            <div class="t">개인정보 수집 및 이용 동의<span class="must">(필수)</span></div>
+                            <div class="s">진료 예약 서비스 제공을 위해 성함, 연락처 등의 정보를 수집합니다.</div>
+                        </div>
+                    </label>
+                    <button id="submitBtn" class="submit" onclick="submitForm()" disabled>예약 신청하기</button>
+                </div>
+            </div>
+
+            <aside class="side">
+                <div class="side-card">
+                    <h3>ⓘ 예약 시 유의사항</h3>
+                    <div class="side-note">본 예약 신청은 실시간 확정이 아니며, 상담원의 확인 전화 후 최종 확정됩니다.</div>
+                    <div class="side-note">예약 취소 및 변경은 전화 또는 문자를 통해 가능합니다.</div>
+                </div>
+                <div class="side-card contact">
+                    <h3>📞 예약 / 문의</h3>
+                    <div class="phone">010-0000-0000</div>
+                    <div class="hours">평일 09:00 – 18:00<br>토요일 09:00 – 17:00</div>
+                    <button type="button" class="faq-btn" onclick="toggleFaq()">자주 묻는 질문(FAQ)</button>
+                    <div id="faqBox" class="faq-box" style="display:none">
+                        <a class="surg-link" href="https://www.example.com/lasik" target="_blank" rel="noopener">
+                            <span class="surg-name">👁 라식 / 라섹</span><span class="surg-go">수술 설명 바로가기</span>
+                        </a>
+                        <a class="surg-link" href="https://www.example.com/smile" target="_blank" rel="noopener">
+                            <span class="surg-name">✨ 스마일프로 / 스마일</span><span class="surg-go">수술 설명 바로가기</span>
+                        </a>
+                        <a class="surg-link" href="https://www.example.com/icl" target="_blank" rel="noopener">
+                            <span class="surg-name">🔍 렌즈삽입술(ICL)</span><span class="surg-go">수술 설명 바로가기</span>
+                        </a>
+                        <a class="surg-link" href="https://www.example.com/cataract" target="_blank" rel="noopener">
+                            <span class="surg-name">🩺 백내장</span><span class="surg-go">수술 설명 바로가기</span>
+                        </a>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <div class="foot">
+            © 2026 샘플 안과. All rights reserved.<br>
+            <a href="#">개인정보처리방침</a> · <a href="#">이용약관</a> · <a href="#">병원소개</a>
+        </div>
+    </div>
+
+    <script>
+        function formatPhone(el) {
+            let v = el.value.replace(/[^0-9]/g, '').slice(0, 11);
+            if (v.length >= 8) v = v.replace(/(\d{3})(\d{4})(\d{1,4})/, '$1-$2-$3');
+            else if (v.length >= 4) v = v.replace(/(\d{3})(\d{1,4})/, '$1-$2');
+            el.value = v;
+        }
+        function toggleFaq() {
+            const box = document.getElementById('faqBox');
+            box.style.display = (box.style.display === 'none' || !box.style.display) ? 'block' : 'none';
+        }
+        function showToast(msg, type) {
+            const t = document.createElement('div');
+            t.textContent = msg;
+            Object.assign(t.style, {
+                position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%,-50%)',
+                background: type === 'error' ? '#e5484d' : '#0f1b2d', color: '#fff', padding: '18px 30px', borderRadius: '14px',
+                fontSize: '15px', fontWeight: '700', zIndex: '9999', boxShadow: '0 10px 40px rgba(0,0,0,.25)', maxWidth: '86%', textAlign: 'center'
+            });
+            document.body.appendChild(t);
+            setTimeout(function () { t.style.transition = 'opacity .3s'; t.style.opacity = '0'; setTimeout(function () { t.remove(); }, 300); }, 2200);
+        }
+        document.getElementById('agreeCheck').addEventListener('change', function () {
+            document.getElementById('submitBtn').disabled = !this.checked;
+        });
+
+        let INFLU_APPLY_TOKEN = null;   // ⭐ 서버 서명 신청 토큰 (referrerId 대신)
+        async function initInfluencer() {
+            const token = new URLSearchParams(location.search).get('ref');
+            const loading = document.getElementById('loadingBox');
+            const invalid = document.getElementById('invalidBox');
+            const form = document.getElementById('formArea');
+            if (!token) { loading.style.display = 'none'; invalid.style.display = 'block'; return; }
+            try {
+                const res = await fetch('/api/ref/' + encodeURIComponent(token));
+                const j = await res.json();
+                if (!j.success) { loading.style.display = 'none'; invalid.style.display = 'block'; return; }
+                INFLU_APPLY_TOKEN = j.applyToken;
+                const nm = j.name || '인플루언서';
+                document.getElementById('influName').textContent = nm;
+                document.getElementById('influName2').textContent = nm;
+                loading.style.display = 'none';
+                form.style.display = 'grid';
+                if (!sessionStorage.getItem('influVisit:' + token)) {
+                    sessionStorage.setItem('influVisit:' + token, '1');
+                    fetch('/api/ref-visit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: token }) }).catch(function () { });
+                }
+            } catch (e) { loading.style.display = 'none'; invalid.style.display = 'block'; }
+        }
+
+        async function submitForm() {
+            if (!document.getElementById('agreeCheck').checked) { showToast('개인정보 수집 및 이용 동의가 필요합니다.', 'error'); return; }
+            if (!INFLU_APPLY_TOKEN) { showToast('유효하지 않은 링크입니다.', 'error'); return; }
+            const patientName = document.getElementById('name').value.trim();
+            const patientPhone = document.getElementById('phone').value.trim();
+            const reservationType = (document.querySelector('input[name="reservationType"]:checked') || { value: 'SURGERY' }).value;
+            if (!patientName) { showToast('환자 성함을 입력해주세요.', 'error'); return; }
+            if (!patientPhone) { showToast('휴대폰 번호를 입력해주세요.', 'error'); return; }
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true; btn.textContent = '신청 중…';
+            try {
+                const res = await fetch('/api/referrals', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        applyToken: INFLU_APPLY_TOKEN, relation: '인플루언서 소개',
+                        desiredDoctor: (document.getElementById('doctor') || { value: '' }).value, patientName: patientName, patientPhone: patientPhone,
+                        reservationType: reservationType, customerType: 'VIP', isPrivacyAgree: true
+                    })
+                });
+                const result = await res.json();
+                if (result.success) {
+                    document.getElementById('formArea').innerHTML =
+                        '<div class="invalid" style="grid-column:1/-1"><div class="ic">✅</div>'
+                        + '<h2>예약 신청이 완료되었습니다</h2>'
+                        + '<p>담당자가 순차적으로 확인 후 연락드리겠습니다. 잠시만 기다려 주세요!</p></div>';
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else {
+                    showToast(result.message || '신청에 실패했습니다. 다시 시도해주세요.', 'error');
+                    btn.disabled = false; btn.textContent = '예약 신청하기';
+                }
+            } catch (e) {
+                showToast('서버 연결에 실패했습니다.', 'error');
+                btn.disabled = false; btn.textContent = '예약 신청하기';
+            }
+        }
+        initInfluencer();
+    </script>
+</body>
+</html>
