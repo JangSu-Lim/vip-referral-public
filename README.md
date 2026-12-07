@@ -83,3 +83,7 @@ Node.js(Express) + MSSQL 로 동작하며, 문자(SOLAPI)와 텔레그램 알림
 - 연락처: 각 화면의 `010-0000-0000`, `1500-0000`
 - 로고: `public/images/logo.png` (없으면 텍스트로 대신 표시)
 - 수술 안내 링크: 신청 화면의 `https://www.example.com/...`
+
+## 설계 노트
+
+설계 판단(결정 / 대안 / 선택과 이유 / 트레이드오프 / 검증 / 처음엔 몰랐던 것)은 [docs/DESIGN_NOTES.md](docs/DESIGN_NOTES.md) 에 정리했다. 변경 이력은 [CHANGELOG.md](CHANGELOG.md).
